@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórico de Cortes</title>
+
+  <!-- Fonte Decorativa -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body,html{
+      height:100%;
+      background:#000;
+      color:#fff;
+      font-family:'Cinzel Decorative', serif;
+      overflow-x:hidden;
+    }
+    .container{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:20px;
+      gap:25px;
+      position:relative;
+    }
+    .logo{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:60%;
+      max-width:400px;
+      opacity:0.2;
+      z-index:0;
+    }
+    .titulo{
+      font-size:28px;
+      text-align:center;
+      margin:10px 0;
+      color:#e74c3c;
+      z-index:1;
+      position:relative;
+    }
+    .busca-container{
+      width:100%;
+      max-width:400px;
+      z-index:1;
+      position:relative;
+      margin-bottom:10px;
+    }
+    .campo-busca{
+      width:100%;
+      padding:12px 18px;
+      border:1px solid #333;
+      background:#111;
+      border-radius:25px;
+      font-size:16px;
+      color:#fff;
+      min-height:50px;
+    }
+    .campo-busca::placeholder{
+      color:#666;
+    }
+    .campo-busca:focus{
+      outline:none;
+      border-color:#e74c3c;
+      box-shadow:0 0 10px rgba(231,76,60,0.3);
+    }
+    .stats-container{
+      width:100%;
+      max-width:400px;
+      display:flex;
+      gap:10px;
+      z-index:1;
+      position:relative;
+      margin-bottom:10px;
+    }
+    .stat-item{
+      flex:1;
+      background:#111;
+      border:1px solid #333;
+      border-radius:15px;
+      padding:10px;
+      text-align:center;
+    }
+    .stat-numero{
+      font-size:20px;
+      color:#e74c3c;
+      font-weight:bold;
+    }
+    .stat-label{
+      font-size:12px;
+      color:#ccc;
+      margin-top:2px;
+    }
+    .historico-container{
+      width:100%;
+      max-width:400px;
+      z-index:1;
+      position:relative;
+      flex:1;
+      overflow-y:auto;
+      max-height:60vh;
+    }
+    .historico-item{
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:15px;
+      margin-bottom:10px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      min-height:80px;
+    }
+    .historico-item:hover{
+      border-color:#e74c3c;
+      background:#1a1a1a;
+      transform:scale(1.02);
+    }
+    .corte-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .cliente-nome{
+      font-size:18px;
+      font-weight:bold;
+      color:#fff;
+    }
+    .corte-total{
+      font-size:18px;
+      color:#e74c3c;
+      font-weight:bold;
+    }
+    .corte-info{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .corte-data{
+      font-size:14px;
+      color:#ccc;
+    }
+    .corte-horario{
+      font-size:14px;
+      color:#ccc;
+    }
+    .servicos-resumo{
+      font-size:13px;
+      color:#999;
+      font-style:italic;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .botoes-container{
+      display:flex;
+      gap:15px;
+      width:100%;
+      max-width:400px;
+      margin-top:20px;
+      z-index:1;
+      position:relative;
+    }
+    .botao{
+      flex:1;
+      padding:15px;
+      font-size:18px;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-family:'Cinzel Decorative', serif;
+      min-height:55px;
+    }
+    .botao-voltar{
+      background:#333;
+      color:#fff;
+    }
+    .botao-voltar:hover{
+      background:#444;
+      transform:scale(1.05);
+    }
+    .botao-limpar{
+      background:#e74c3c;
+      color:#fff;
+    }
+    .botao-limpar:hover{
+      background:#c0392b;
+      transform:scale(1.05);
+    }
+    .historico-vazio{
+      text-align:center;
+      color:#666;
+      font-style:italic;
+      padding:40px;
+      background:#111;
+      border-radius:15px;
+      border:2px dashed #333;
+    }
+    .historico-vazio i{
+      font-size:48px;
+      margin-bottom:15px;
+      color:#444;
+    }
+
+    /* Modal para detalhes */
+    .modal{
+      display:none;
+      position:fixed;
+      z-index:1000;
+      left:0;
+      top:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.8);
+    }
+    .modal-content{
+      background:#111;
+      margin:5% auto;
+      padding:20px;
+      border:2px solid #e74c3c;
+      border-radius:15px;
+      width:90%;
+      max-width:400px;
+      position:relative;
+    }
+    .modal-close{
+      position:absolute;
+      right:15px;
+      top:15px;
+      font-size:24px;
+      cursor:pointer;
+      color:#e74c3c;
+    }
+    .modal-close:hover{
+      color:#c0392b;
+    }
+    .modal-titulo{
+      font-size:20px;
+      color:#e74c3c;
+      margin-bottom:15px;
+      text-align:center;
+    }
+    .modal-info{
+      margin-bottom:10px;
+    }
+    .modal-label{
+      font-size:14px;
+      color:#ccc;
+      margin-bottom:3px;
+    }
+    .modal-valor{
+      font-size:16px;
+      color:#fff;
+      font-weight:bold;
+    }
+    .servicos-lista{
+      background:#222;
+      border-radius:10px;
+      padding:10px;
+      margin-top:5px;
+    }
+    .servico-modal{
+      display:flex;
+      justify-content:space-between;
+      padding:5px 0;
+      border-bottom:1px solid #333;
+    }
+    .servico-modal:last-child{
+      border-bottom:none;
+    }
+
+    /* Responsividade Mobile */
+    @media (max-width: 768px) {
+      .container{
+        padding:15px;
+        gap:20px;
+      }
+      .logo{
+        width:70%;
+        max-width:350px;
+      }
+      .titulo{
+        font-size:24px;
+      }
+      .busca-container{
+        max-width:350px;
+      }
+      .stats-container{
+        max-width:350px;
+      }
+      .historico-container{
+        max-width:350px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container{
+        padding:10px;
+        gap:18px;
+      }
+      .logo{
+        width:80%;
+        max-width:300px;
+      }
+      .titulo{
+        font-size:22px;
+      }
+      .campo-busca{
+        font-size:15px;
+        padding:10px 15px;
+      }
+      .historico-item{
+        padding:12px;
+        min-height:75px;
+      }
+      .cliente-nome{
+        font-size:16px;
+      }
+      .corte-total{
+        font-size:16px;
+      }
+      .botoes-container{
+        flex-direction:column;
+        gap:12px;
+      }
+      .botao{
+        font-size:16px;
+        padding:12px;
+      }
+      .modal-content{
+        margin:10% auto;
+        padding:15px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container{
+        padding:8px;
+        gap:15px;
+      }
+      .logo{
+        width:85%;
+        max-width:250px;
+      }
+      .titulo{
+        font-size:20px;
+      }
+      .stat-numero{
+        font-size:18px;
+      }
+      .stat-label{
+        font-size:11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Logo centralizada no fundo -->
+  <img src="Logo Cria.jpg" alt="Logo" class="logo">
+  
+  <!-- Título -->
+  <h1 class="titulo">HISTÓRICO DE CORTES</h1>
+
+  <!-- Campo de Busca -->
+  <div class="busca-container">
+    <input type="text" class="campo-busca" id="campoBusca" placeholder="Buscar por nome do cliente...">
+  </div>
+
+  <!-- Estatísticas -->
+  <div class="stats-container">
+    <div class="stat-item">
+      <div class="stat-numero" id="totalCortes">0</div>
+      <div class="stat-label">CORTES</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-numero" id="totalFaturamento">R$ 0</div>
+      <div class="stat-label">FATURAMENTO</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-numero" id="cortesHoje">0</div>
+      <div class="stat-label">HOJE</div>
+    </div>
+  </div>
+
+  <!-- Lista do Histórico -->
+  <div class="historico-container">
+    <div id="listaHistorico">
+      <!-- Histórico será carregado via JavaScript -->
+    </div>
+  </div>
+
+  <!-- Botões -->
+  <div class="botoes-container">
+    <button class="botao botao-voltar" onclick="window.location.href='cortes.html'">
+      <i class="fa-solid fa-arrow-left"></i> VOLTAR
+    </button>
+    <button class="botao botao-limpar" onclick="limparHistorico()">
+      <i class="fa-solid fa-trash"></i> LIMPAR
+    </button>
+  </div>
+</div>
+
+<!-- Modal para detalhes do corte -->
+<div id="modalDetalhes" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="fecharModal()">&times;</span>
+    <h2 class="modal-titulo">DETALHES DO CORTE</h2>
+    
+    <div class="modal-info">
+      <div class="modal-label">Cliente:</div>
+      <div class="modal-valor" id="modalCliente">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Data:</div>
+      <div class="modal-valor" id="modalData">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Horário:</div>
+      <div class="modal-valor" id="modalHorario">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Serviços:</div>
+      <div class="servicos-lista" id="modalServicos">
+        <!-- Serviços serão carregados aqui -->
+      </div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Total:</div>
+      <div class="modal-valor" id="modalTotal" style="color:#e74c3c;">-</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let historico = [];
+  let historicoFiltrado = [];
+
+  // Carregar histórico do localStorage
+  function carregarHistorico() {
+    try {
+      const historicoSalvo = localStorage.getItem('historico-cortes');
+      if (historicoSalvo) {
+        historico = JSON.parse(historicoSalvo);
+      } else {
+        historico = [];
+      }
+      historicoFiltrado = [...historico];
+    } catch (error) {
+      console.error('Erro ao carregar histórico:', error);
+      historico = [];
+      historicoFiltrado = [];
+    }
+  }
+
+  // Calcular estatísticas
+  function calcularEstatisticas() {
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const cortesHoje = historico.filter(corte => corte.data === hoje).length;
+    const totalFaturamento = historico.reduce((sum, corte) => sum + corte.total, 0);
+
+    document.getElementById('totalCortes').textContent = historico.length;
+    document.getElementById('totalFaturamento').textContent = `R$ ${totalFaturamento.toFixed(2).replace('.', ',')}`;
+    document.getElementById('cortesHoje').textContent = cortesHoje;
+  }
+
+  // Exibir histórico na tela
+  function exibirHistorico() {
+    const lista = document.getElementById('listaHistorico');
+    
+    if (historicoFiltrado.length === 0) {
+      lista.innerHTML = `
+        <div class="historico-vazio">
+          <i class="fa-solid fa-calendar-xmark"></i><br>
+          ${historico.length === 0 ? 'Nenhum corte realizado ainda' : 'Nenhum resultado encontrado'}
+        </div>
+      `;
+      return;
+    }
+
+    lista.innerHTML = '';
+    historicoFiltrado.forEach(corte => {
+      const item = document.createElement('div');
+      item.className = 'historico-item';
+      item.onclick = () => abrirDetalhes(corte);
+      
+      const servicosResumo = corte.servicos.map(s => s.nome).join(', ');
+      
+      item.innerHTML = `
+        <div class="corte-header">
+          <div class="cliente-nome">${corte.cliente}</div>
+          <div class="corte-total">R$ ${corte.total.toFixed(2).replace('.', ',')}</div>
+        </div>
+        <div class="corte-info">
+          <div class="corte-data">${corte.data}</div>
+          <div class="corte-horario">${corte.horario}</div>
+        </div>
+        <div class="servicos-resumo">${servicosResumo}</div>
+      `;
+      
+      lista.appendChild(item);
+    });
+  }
+
+  // Filtrar histórico por nome do cliente
+  function filtrarHistorico() {
+    const termo = document.getElementById('campoBusca').value.toLowerCase().trim();
+    
+    if (termo === '') {
+      historicoFiltrado = [...historico];
+    } else {
+      historicoFiltrado = historico.filter(corte => 
+        corte.cliente.toLowerCase().includes(termo)
+      );
+    }
+    
+    exibirHistorico();
+  }
+
+  // Abrir modal com detalhes do corte
+  function abrirDetalhes(corte) {
+    document.getElementById('modalCliente').textContent = corte.cliente;
+    document.getElementById('modalData').textContent = corte.data;
+    document.getElementById('modalHorario').textContent = corte.horario;
+    document.getElementById('modalTotal').textContent = `R$ ${corte.total.toFixed(2).replace('.', ',')}`;
+    
+    // Carregar serviços
+    const servicosContainer = document.getElementById('modalServicos');
+    servicosContainer.innerHTML = '';
+    
+    corte.servicos.forEach(servico => {
+      const servicoDiv = document.createElement('div');
+      servicoDiv.className = 'servico-modal';
+      servicoDiv.innerHTML = `
+        <span>${servico.nome}</span>
+        <span>R$ ${servico.preco.toFixed(2).replace('.', ',')}</span>
+      `;
+      servicosContainer.appendChild(servicoDiv);
+    });
+    
+    document.getElementById('modalDetalhes').style.display = 'block';
+  }
+
+  // Fechar modal
+  function fecharModal() {
+    document.getElementById('modalDetalhes').style.display = 'none';
+  }
+
+  // Limpar histórico
+  function limparHistorico() {
+    if (historico.length === 0) {
+      alert('Não há histórico para limpar!');
+      return;
+    }
+    
+    if (confirm(`Tem certeza que deseja limpar todo o histórico?\n\nEsta ação não pode ser desfeita!\n\nTotal de ${historico.length} cortes serão removidos.`)) {
+      localStorage.removeItem('historico-cortes');
+      historico = [];
+      historicoFiltrado = [];
+      calcularEstatisticas();
+      exibirHistorico();
+      alert('Histórico limpo com sucesso!');
+    }
+  }
+
+  // Fechar modal ao clicar fora
+  window.onclick = function(event) {
+    const modal = document.getElementById('modalDetalhes');
+    if (event.target === modal) {
+      fecharModal();
+    }
+  }
+
+  // Inicializar página
+  document.addEventListener('DOMContentLoaded', function() {
+    carregarHistorico();
+    calcularEstatisticas();
+    exibirHistorico();
+    
+    // Configurar busca em tempo real
+    document.getElementById('campoBusca').addEventListener('input', filtrarHistorico);
+  });
+</script>
+
+</body>
+</html>

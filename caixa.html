@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caixa</title>
+
+  <!-- Fonte Decorativa -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body,html{
+      height:100%;
+      background:#000;
+      color:#fff;
+      font-family:'Cinzel Decorative', serif;
+      overflow-x:hidden;
+    }
+    .container{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:20px;
+      gap:20px;
+      position:relative;
+    }
+    .logo{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:60%;
+      max-width:400px;
+      opacity:0.2;
+      z-index:0;
+    }
+    .titulo{
+      font-size:28px;
+      text-align:center;
+      margin:10px 0;
+      color:#e74c3c;
+      z-index:1;
+      position:relative;
+    }
+    .filtros-container{
+      display:flex;
+      gap:10px;
+      z-index:1;
+      position:relative;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+    .filtro-btn{
+      padding:8px 16px;
+      border:2px solid #333;
+      background:#111;
+      color:#fff;
+      border-radius:20px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-family:'Cinzel Decorative', serif;
+      font-size:14px;
+    }
+    .filtro-btn:hover{
+      border-color:#e74c3c;
+      background:#1a1a1a;
+    }
+    .filtro-btn.ativo{
+      border-color:#e74c3c;
+      background:#e74c3c;
+      color:#fff;
+    }
+    .dashboard-container{
+      width:100%;
+      max-width:800px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:15px;
+      z-index:1;
+      position:relative;
+    }
+    .card{
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:15px;
+      text-align:center;
+      transition:all 0.3s ease;
+    }
+    .card:hover{
+      border-color:#e74c3c;
+      background:#1a1a1a;
+      transform:scale(1.02);
+    }
+    .card-icon{
+      font-size:35px;
+      margin-bottom:8px;
+    }
+    .card-titulo{
+      font-size:14px;
+      color:#ccc;
+      margin-bottom:6px;
+    }
+    .card-valor{
+      font-size:20px;
+      font-weight:bold;
+      margin-bottom:4px;
+    }
+    .card-subtitulo{
+      font-size:11px;
+      color:#666;
+    }
+    .card-abertura{
+      border-color:#3498db;
+    }
+    .card-abertura:hover{
+      border-color:#2980b9;
+    }
+    .card-abertura .card-icon{
+      color:#3498db;
+    }
+    .card-abertura .card-valor{
+      color:#3498db;
+    }
+    .card-loja{
+      border-color:#9b59b6;
+    }
+    .card-loja:hover{
+      border-color:#8e44ad;
+    }
+    .card-loja .card-icon{
+      color:#9b59b6;
+    }
+    .card-loja .card-valor{
+      color:#9b59b6;
+    }
+    .card-cortes{
+      border-color:#e74c3c;
+    }
+    .card-cortes:hover{
+      border-color:#c0392b;
+    }
+    .card-cortes .card-icon{
+      color:#e74c3c;
+    }
+    .card-cortes .card-valor{
+      color:#e74c3c;
+    }
+    .card-total{
+      border-color:#f39c12;
+    }
+    .card-total:hover{
+      border-color:#e67e22;
+    }
+    .card-total .card-icon{
+      color:#f39c12;
+    }
+    .card-total .card-valor{
+      color:#f39c12;
+    }
+    .card-saldo{
+      border-color:#1abc9c;
+    }
+    .card-saldo:hover{
+      border-color:#16a085;
+    }
+    .card-saldo .card-icon{
+      color:#1abc9c;
+    }
+    .card-saldo .card-valor{
+      color:#1abc9c;
+    }
+    .card-pagamento{
+      border-color:#27ae60;
+    }
+    .card-pagamento:hover{
+      border-color:#229954;
+    }
+    .card-pagamento .card-icon{
+      color:#27ae60;
+    }
+    .card-pagamento .card-valor{
+      color:#27ae60;
+    }
+    .detalhes-container{
+      width:100%;
+      max-width:800px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+      z-index:1;
+      position:relative;
+    }
+    .detalhes-card{
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:20px;
+    }
+    .detalhes-titulo{
+      font-size:18px;
+      color:#e74c3c;
+      margin-bottom:15px;
+      text-align:center;
+    }
+    .detalhe-item{
+      display:flex;
+      justify-content:space-between;
+      padding:8px 0;
+      border-bottom:1px solid #333;
+    }
+    .detalhe-item:last-child{
+      border-bottom:none;
+    }
+    .detalhe-label{
+      font-size:14px;
+      color:#ccc;
+    }
+    .detalhe-valor{
+      font-size:14px;
+      font-weight:bold;
+    }
+    .historico-container{
+      width:100%;
+      max-width:800px;
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:20px;
+      z-index:1;
+      position:relative;
+    }
+    .historico-titulo{
+      font-size:18px;
+      color:#e74c3c;
+      margin-bottom:15px;
+      text-align:center;
+    }
+    .historico-lista{
+      max-height:300px;
+      overflow-y:auto;
+    }
+    .historico-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px;
+      margin-bottom:8px;
+      background:#222;
+      border-radius:10px;
+      border-left:4px solid #333;
+    }
+    .historico-item.loja{
+      border-left-color:#9b59b6;
+    }
+    .historico-item.corte{
+      border-left-color:#e74c3c;
+    }
+    .historico-info{
+      flex:1;
+    }
+    .historico-tipo{
+      font-size:12px;
+      color:#666;
+      text-transform:uppercase;
+    }
+    .historico-descricao{
+      font-size:14px;
+      color:#fff;
+      margin:2px 0;
+    }
+    .historico-data{
+      font-size:12px;
+      color:#ccc;
+    }
+    .historico-valor{
+      font-size:16px;
+      font-weight:bold;
+    }
+    .historico-valor.loja{
+      color:#9b59b6;
+    }
+    .historico-valor.corte{
+      color:#e74c3c;
+    }
+    .sem-dados{
+      text-align:center;
+      color:#666;
+      font-style:italic;
+      padding:40px;
+    }
+    .botao-voltar{
+      background:#333;
+      color:#fff;
+      font-size:18px;
+      padding:12px 25px;
+      min-height:50px;
+      margin-top:20px;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-family:'Cinzel Decorative', serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      z-index:1;
+      position:relative;
+    }
+    .botao-voltar:hover{
+      background:#444;
+      transform:scale(1.05);
+    }
+
+    /* Responsividade Mobile */
+    @media (max-width: 768px) {
+      .container{
+        padding:15px;
+        gap:15px;
+      }
+      .logo{
+        width:70%;
+        max-width:350px;
+      }
+      .titulo{
+        font-size:24px;
+      }
+      .dashboard-container{
+        grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+        max-width:400px;
+        gap:12px;
+      }
+      .detalhes-container{
+        grid-template-columns:1fr;
+        max-width:400px;
+        gap:15px;
+      }
+      .historico-container{
+        max-width:400px;
+      }
+      .filtros-container{
+        gap:8px;
+      }
+      .filtro-btn{
+        font-size:12px;
+        padding:6px 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container{
+        padding:10px;
+        gap:12px;
+      }
+      .logo{
+        width:80%;
+        max-width:300px;
+      }
+      .titulo{
+        font-size:22px;
+      }
+      .card{
+        padding:12px;
+      }
+      .card-icon{
+        font-size:30px;
+      }
+      .card-valor{
+        font-size:18px;
+      }
+      .card-titulo{
+        font-size:12px;
+      }
+      .card-subtitulo{
+        font-size:10px;
+      }
+      .detalhes-card{
+        padding:15px;
+      }
+      .historico-container{
+        padding:15px;
+      }
+      .historico-item{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:5px;
+      }
+      .historico-valor{
+        align-self:flex-end;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container{
+        padding:8px;
+        gap:10px;
+      }
+      .logo{
+        width:85%;
+        max-width:250px;
+      }
+      .titulo{
+        font-size:20px;
+      }
+      .dashboard-container{
+        max-width:300px;
+        grid-template-columns:1fr 1fr;
+      }
+      .detalhes-container{
+        max-width:300px;
+      }
+      .historico-container{
+        max-width:300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Logo centralizada no fundo -->
+  <img src="Logo Cria.jpg" alt="Logo" class="logo">
+  
+  <!-- Título -->
+  <h1 class="titulo">CAIXA</h1>
+
+  <!-- Filtros -->
+  <div class="filtros-container">
+    <button class="filtro-btn ativo" onclick="filtrarPeriodo('hoje')">HOJE</button>
+    <button class="filtro-btn" onclick="filtrarPeriodo('semana')">ESTA SEMANA</button>
+    <button class="filtro-btn" onclick="filtrarPeriodo('mes')">ESTE MÊS</button>
+    <button class="filtro-btn" onclick="filtrarPeriodo('todos')">TODOS</button>
+  </div>
+
+  <!-- Dashboard Cards -->
+  <div class="dashboard-container">
+    <div class="card card-abertura">
+      <i class="fa-solid fa-cash-register card-icon"></i>
+      <div class="card-titulo">ABERTURA CAIXA</div>
+      <div class="card-valor" id="abertura-valor">R$ 0,00</div>
+      <div class="card-subtitulo" id="abertura-data">Hoje</div>
+    </div>
+
+    <div class="card card-loja">
+      <i class="fa-solid fa-store card-icon"></i>
+      <div class="card-titulo">VENDAS LOJA</div>
+      <div class="card-valor" id="vendas-loja-valor">R$ 0,00</div>
+      <div class="card-subtitulo" id="vendas-loja-qtd">0 vendas</div>
+    </div>
+
+    <div class="card card-cortes">
+      <i class="fa-solid fa-scissors card-icon"></i>
+      <div class="card-titulo">CORTES</div>
+      <div class="card-valor" id="cortes-valor">R$ 0,00</div>
+      <div class="card-subtitulo" id="cortes-qtd">0 cortes</div>
+    </div>
+
+    <div class="card card-total">
+      <i class="fa-solid fa-chart-line card-icon"></i>
+      <div class="card-titulo">FATURAMENTO</div>
+      <div class="card-valor" id="total-valor">R$ 0,00</div>
+      <div class="card-subtitulo" id="total-periodo">Período selecionado</div>
+    </div>
+
+    <div class="card card-saldo">
+      <i class="fa-solid fa-wallet card-icon"></i>
+      <div class="card-titulo">SALDO ATUAL</div>
+      <div class="card-valor" id="saldo-atual">R$ 0,00</div>
+      <div class="card-subtitulo">Abertura + Faturamento</div>
+    </div>
+
+    <div class="card card-pagamento">
+      <i class="fa-solid fa-credit-card card-icon"></i>
+      <div class="card-titulo">FIADO PENDENTE</div>
+      <div class="card-valor" id="fiado-valor">R$ 0,00</div>
+      <div class="card-subtitulo" id="fiado-qtd">0 clientes</div>
+    </div>
+  </div>
+
+  <!-- Detalhes -->
+  <div class="detalhes-container">
+    <div class="detalhes-card">
+      <div class="detalhes-titulo">FORMAS DE PAGAMENTO</div>
+      <div id="pagamentos-detalhes">
+        <div class="detalhe-item">
+          <span class="detalhe-label">Dinheiro:</span>
+          <span class="detalhe-valor" id="pagamento-dinheiro">R$ 0,00</span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Cartão:</span>
+          <span class="detalhe-valor" id="pagamento-cartao">R$ 0,00</span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">PIX:</span>
+          <span class="detalhe-valor" id="pagamento-pix">R$ 0,00</span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Fiado:</span>
+          <span class="detalhe-valor" id="pagamento-fiado">R$ 0,00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detalhes-card">
+      <div class="detalhes-titulo">ESTATÍSTICAS</div>
+      <div id="estatisticas-detalhes">
+        <div class="detalhe-item">
+          <span class="detalhe-label">Ticket Médio:</span>
+          <span class="detalhe-valor" id="ticket-medio">R$ 0,00</span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Maior Venda:</span>
+          <span class="detalhe-valor" id="maior-venda">R$ 0,00</span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Menor Venda:</span>
+          <span class="detalhe-valor" id="menor-venda">R$ 0,00</span>
+        </div>
+        <div class="detalhe-item">
+          <span class="detalhe-label">Total Transações:</span>
+          <span class="detalhe-valor" id="total-transacoes">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico -->
+  <div class="historico-container">
+    <div class="historico-titulo">ÚLTIMAS TRANSAÇÕES</div>
+    <div class="historico-lista" id="historico-lista">
+      <!-- Histórico será carregado via JavaScript -->
+    </div>
+  </div>
+
+  <!-- Botão Voltar -->
+  <button class="botao-voltar" onclick="window.location.href='menu.html'">
+    <i class="fa-solid fa-arrow-left"></i> VOLTAR
+  </button>
+</div>
+
+<script>
+  let periodoAtual = 'hoje';
+  let vendasLoja = [];
+  let cortesHistorico = [];
+  let clientes = [];
+  let aberturaCaixa = null;
+
+  // Carregar dados do localStorage
+  function carregarDados() {
+    try {
+      // Carregar vendas da loja
+      const vendasSalvas = localStorage.getItem('vendas-loja');
+      if (vendasSalvas) {
+        vendasLoja = JSON.parse(vendasSalvas);
+      }
+
+      // Carregar histórico de cortes
+      const cortesSalvos = localStorage.getItem('historico-cortes');
+      if (cortesSalvos) {
+        cortesHistorico = JSON.parse(cortesSalvos);
+      }
+
+      // Carregar clientes
+      const clientesSalvos = localStorage.getItem('clientes');
+      if (clientesSalvos) {
+        clientes = JSON.parse(clientesSalvos);
+      }
+
+      // Carregar abertura de caixa
+      const aberturaSalva = localStorage.getItem('abertura-caixa');
+      if (aberturaSalva) {
+        aberturaCaixa = JSON.parse(aberturaSalva);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar dados:', error);
+      vendasLoja = [];
+      cortesHistorico = [];
+      clientes = [];
+      aberturaCaixa = null;
+    }
+  }
+
+  // Obter abertura de caixa do dia
+  function obterAberturaDoDia() {
+    if (!aberturaCaixa) return { valor: 0, data: null };
+    
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    
+    // Se a abertura é de hoje, retorna o valor
+    if (aberturaCaixa.data === hoje) {
+      return {
+        valor: aberturaCaixa.caixa || 0,
+        data: aberturaCaixa.data,
+        nome: aberturaCaixa.nome
+      };
+    }
+    
+    // Se não há abertura para hoje, retorna 0
+    return { valor: 0, data: null };
+  }
+
+  // Filtrar dados por período
+  function filtrarPorPeriodo(dados, periodo) {
+    const hoje = new Date();
+    const inicioHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+    
+    return dados.filter(item => {
+      const dataItem = parseDataBrasileira(item.data);
+      
+      switch (periodo) {
+        case 'hoje':
+          return dataItem >= inicioHoje;
+        
+        case 'semana':
+          const inicioSemana = new Date(hoje);
+          inicioSemana.setDate(hoje.getDate() - hoje.getDay());
+          inicioSemana.setHours(0, 0, 0, 0);
+          return dataItem >= inicioSemana;
+        
+        case 'mes':
+          const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+          return dataItem >= inicioMes;
+        
+        case 'todos':
+        default:
+          return true;
+      }
+    });
+  }
+
+  // Converter data brasileira (dd/mm/aaaa) para objeto Date
+  function parseDataBrasileira(dataStr) {
+    const partes = dataStr.split('/');
+    return new Date(partes[2], partes[1] - 1, partes[0]);
+  }
+
+  // Calcular estatísticas
+  function calcularEstatisticas() {
+    const vendasFiltradas = filtrarPorPeriodo(vendasLoja, periodoAtual);
+    const cortesFiltrados = filtrarPorPeriodo(cortesHistorico, periodoAtual);
+
+    // Vendas da loja
+    const totalVendasLoja = vendasFiltradas.reduce((sum, venda) => sum + venda.total, 0);
+    const qtdVendasLoja = vendasFiltradas.length;
+
+    // Cortes
+    const totalCortes = cortesFiltrados.reduce((sum, corte) => sum + corte.total, 0);
+    const qtdCortes = cortesFiltrados.length;
+
+    // Total geral
+    const totalGeral = totalVendasLoja + totalCortes;
+    const totalTransacoes = qtdVendasLoja + qtdCortes;
+
+    // Abertura de caixa
+    const abertura = obterAberturaDoDia();
+    let valorAbertura = 0;
+    
+    // Para "hoje", sempre mostra a abertura do dia
+    if (periodoAtual === 'hoje') {
+      valorAbertura = abertura.valor;
+    } else {
+      // Para outros períodos, não considera abertura específica
+      valorAbertura = 0;
+    }
+
+    // Saldo atual (abertura + faturamento)
+    const saldoAtual = valorAbertura + totalGeral;
+
+    // Formas de pagamento
+    const pagamentos = {
+      dinheiro: 0,
+      cartao: 0,
+      pix: 0,
+      fiado: 0
+    };
+
+    [...vendasFiltradas, ...cortesFiltrados].forEach(item => {
+      if (item.formaPagamento && pagamentos.hasOwnProperty(item.formaPagamento)) {
+        pagamentos[item.formaPagamento] += item.total;
+      }
+    });
+
+    // Ticket médio
+    const ticketMedio = totalTransacoes > 0 ? totalGeral / totalTransacoes : 0;
+
+    // Maior e menor venda
+    const todosValores = [...vendasFiltradas, ...cortesFiltrados].map(item => item.total);
+    const maiorVenda = todosValores.length > 0 ? Math.max(...todosValores) : 0;
+    const menorVenda = todosValores.length > 0 ? Math.min(...todosValores) : 0;
+
+    // Fiado pendente
+    const fiadoPendente = clientes.reduce((sum, cliente) => sum + (cliente.debito || 0), 0);
+    const clientesComDebito = clientes.filter(cliente => (cliente.debito || 0) > 0).length;
+
+    return {
+      totalVendasLoja,
+      qtdVendasLoja,
+      totalCortes,
+      qtdCortes,
+      totalGeral,
+      totalTransacoes,
+      pagamentos,
+      ticketMedio,
+      maiorVenda,
+      menorVenda,
+      fiadoPendente,
+      clientesComDebito,
+      valorAbertura,
+      saldoAtual,
+      abertura
+    };
+  }
+
+  // Atualizar dashboard
+  function atualizarDashboard() {
+    const stats = calcularEstatisticas();
+
+    // Card de abertura
+    document.getElementById('abertura-valor').textContent = `R$ ${stats.valorAbertura.toFixed(2).replace('.', ',')}`;
+    if (stats.abertura.data) {
+      document.getElementById('abertura-data').textContent = stats.abertura.data;
+    } else {
+      document.getElementById('abertura-data').textContent = 'Não informado';
+    }
+
+    // Cards principais
+    document.getElementById('vendas-loja-valor').textContent = `R$ ${stats.totalVendasLoja.toFixed(2).replace('.', ',')}`;
+    document.getElementById('vendas-loja-qtd').textContent = `${stats.qtdVendasLoja} vendas`;
+
+    document.getElementById('cortes-valor').textContent = `R$ ${stats.totalCortes.toFixed(2).replace('.', ',')}`;
+    document.getElementById('cortes-qtd').textContent = `${stats.qtdCortes} cortes`;
+
+    document.getElementById('total-valor').textContent = `R$ ${stats.totalGeral.toFixed(2).replace('.', ',')}`;
+    document.getElementById('total-periodo').textContent = getPeriodoTexto(periodoAtual);
+
+    // Saldo atual
+    document.getElementById('saldo-atual').textContent = `R$ ${stats.saldoAtual.toFixed(2).replace('.', ',')}`;
+
+    document.getElementById('fiado-valor').textContent = `R$ ${stats.fiadoPendente.toFixed(2).replace('.', ',')}`;
+    document.getElementById('fiado-qtd').textContent = `${stats.clientesComDebito} clientes`;
+
+    // Formas de pagamento
+    document.getElementById('pagamento-dinheiro').textContent = `R$ ${stats.pagamentos.dinheiro.toFixed(2).replace('.', ',')}`;
+    document.getElementById('pagamento-cartao').textContent = `R$ ${stats.pagamentos.cartao.toFixed(2).replace('.', ',')}`;
+    document.getElementById('pagamento-pix').textContent = `R$ ${stats.pagamentos.pix.toFixed(2).replace('.', ',')}`;
+    document.getElementById('pagamento-fiado').textContent = `R$ ${stats.pagamentos.fiado.toFixed(2).replace('.', ',')}`;
+
+    // Estatísticas
+    document.getElementById('ticket-medio').textContent = `R$ ${stats.ticketMedio.toFixed(2).replace('.', ',')}`;
+    document.getElementById('maior-venda').textContent = `R$ ${stats.maiorVenda.toFixed(2).replace('.', ',')}`;
+    document.getElementById('menor-venda').textContent = `R$ ${stats.menorVenda.toFixed(2).replace('.', ',')}`;
+    document.getElementById('total-transacoes').textContent = stats.totalTransacoes;
+  }
+
+  // Obter texto do período
+  function getPeriodoTexto(periodo) {
+    switch (periodo) {
+      case 'hoje': return 'Hoje';
+      case 'semana': return 'Esta semana';
+      case 'mes': return 'Este mês';
+      case 'todos': return 'Todos os períodos';
+      default: return 'Período selecionado';
+    }
+  }
+
+  // Carregar histórico de transações
+  function carregarHistorico() {
+    const container = document.getElementById('historico-lista');
+    const vendasFiltradas = filtrarPorPeriodo(vendasLoja, periodoAtual);
+    const cortesFiltrados = filtrarPorPeriodo(cortesHistorico, periodoAtual);
+
+    // Combinar e ordenar por data/hora
+    const todasTransacoes = [
+      ...vendasFiltradas.map(venda => ({
+        ...venda,
+        tipo: 'loja',
+        descricao: `Venda - ${venda.itens?.length || 0} itens`
+      })),
+      ...cortesFiltrados.map(corte => ({
+        ...corte,
+        tipo: 'corte',
+        descricao: `Corte - ${corte.cliente}`
+      }))
+    ].sort((a, b) => {
+      const dataA = parseDataBrasileira(a.data);
+      const dataB = parseDataBrasileira(b.data);
+      return dataB - dataA; // Mais recente primeiro
+    });
+
+    if (todasTransacoes.length === 0) {
+      container.innerHTML = '<div class="sem-dados">Nenhuma transação encontrada no período selecionado</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    todasTransacoes.slice(0, 20).forEach(transacao => { // Mostrar apenas as 20 mais recentes
+      const item = document.createElement('div');
+      item.className = `historico-item ${transacao.tipo}`;
+      
+      const formaPagamento = transacao.formaPagamento ? ` - ${transacao.formaPagamento.toUpperCase()}` : '';
+      
+      item.innerHTML = `
+        <div class="historico-info">
+          <div class="historico-tipo">${transacao.tipo === 'loja' ? 'LOJA' : 'CORTE'}</div>
+          <div class="historico-descricao">${transacao.descricao}${formaPagamento}</div>
+          <div class="historico-data">${transacao.data} ${transacao.hora || ''}</div>
+        </div>
+        <div class="historico-valor ${transacao.tipo}">R$ ${transacao.total.toFixed(2).replace('.', ',')}</div>
+      `;
+      
+      container.appendChild(item);
+    });
+  }
+
+  // Filtrar por período
+  function filtrarPeriodo(periodo) {
+    periodoAtual = periodo;
+    
+    // Atualizar botões
+    document.querySelectorAll('.filtro-btn').forEach(btn => {
+      btn.classList.remove('ativo');
+    });
+    event.target.classList.add('ativo');
+    
+    // Atualizar dados
+    atualizarDashboard();
+    carregarHistorico();
+  }
+
+  // Inicializar página
+  document.addEventListener('DOMContentLoaded', function() {
+    carregarDados();
+    atualizarDashboard();
+    carregarHistorico();
+    
+    // Atualizar dados a cada 30 segundos
+    setInterval(() => {
+      carregarDados();
+      atualizarDashboard();
+      carregarHistorico();
+    }, 30000);
+  });
+</script>
+
+</body>
+</html>

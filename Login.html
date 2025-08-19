@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+    <title>Tela de Login</title>
+
+    <!-- Fonte estilizada (similar) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cinzel Decorative', serif;
+        }
+        
+        body, html {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            min-height: 100vh;
+        }
+        
+        .top {
+            background: #f2f2f2;
+            height: 45%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .top img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+        }
+        
+        .bottom {
+            background: #000;
+            color: #fff;
+            height: 55%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        form {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        label {
+            font-weight: bold;
+            letter-spacing: 1px;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        input {
+            background: #ccc;
+            border-radius: 25px;
+            border: none;
+            padding: 15px 20px;
+            font-size: 16px;
+            width: 100%;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            background: #e0e0e0;
+            transform: scale(1.02);
+        }
+        
+        button {
+            margin-top: 15px;
+            align-self: center;
+            background: #ccc;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 48px; /* Tamanho mínimo recomendado para touch */
+            font-weight: bold;
+        }
+        
+        button:hover, button:active {
+            transform: scale(1.05);
+            background: #b8b8b8;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Media Queries para diferentes tamanhos de tela */
+        @media screen and (max-width: 480px) {
+            .container {
+                height: 100vh;
+            }
+            
+            .top {
+                height: 40%;
+                padding: 15px;
+            }
+            
+            .bottom {
+                height: 60%;
+                padding: 15px;
+            }
+            
+            form {
+                gap: 18px;
+                max-width: 280px;
+            }
+            
+            input {
+                padding: 12px 18px;
+                font-size: 16px; /* Mantém 16px para evitar zoom no iOS */
+            }
+            
+            button {
+                padding: 12px 35px;
+                font-size: 15px;
+            }
+            
+            label {
+                font-size: 13px;
+            }
+        }
+        
+        @media screen and (max-width: 320px) {
+            .top {
+                height: 35%;
+                padding: 10px;
+            }
+            
+            .bottom {
+                height: 65%;
+                padding: 10px;
+            }
+            
+            form {
+                max-width: 260px;
+                gap: 15px;
+            }
+            
+            input {
+                padding: 10px 15px;
+            }
+            
+            button {
+                padding: 10px 30px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Orientação landscape em mobile */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            .container {
+                flex-direction: row;
+            }
+            
+            .top {
+                width: 40%;
+                height: 100%;
+            }
+            
+            .bottom {
+                width: 60%;
+                height: 100%;
+            }
+            
+            form {
+                gap: 15px;
+            }
+            
+            input {
+                padding: 10px 15px;
+            }
+            
+            button {
+                padding: 10px 25px;
+                margin-top: 10px;
+            }
+        }
+        
+        /* Melhorias para acessibilidade em dispositivos touch */
+        @media (hover: none) and (pointer: coarse) {
+            button {
+                min-height: 44px;
+                padding: 12px 35px;
+            }
+            
+            input {
+                min-height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top">
+        <!-- Troque o src pela sua imagem -->
+        <img src="Imagem Login Cria.jpg" alt="Logo">
+    </div>
+    <div class="bottom">
+        <form id="loginForm">
+            <label for="login">LOGIN</label>
+            <input type="text" id="login" required autocomplete="username" inputmode="text">
+
+            <label for="senha">SENHA</label>
+            <input type="password" id="senha" required autocomplete="current-password">
+
+            <button type="submit">Entrar</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+        e.preventDefault();
+
+        const login = document.getElementById('login').value;
+        const senha = document.getElementById('senha').value;
+
+        // Validação simples
+        if(login === 'Real.admin' && senha === 'Life.25'){
+            // Redirecionar para caixanovo.html
+            window.location.href = 'caixanovo.html';
+        } else {
+            alert('Usuário ou senha incorretos.');
+        }
+    });
+    
+    // Previne zoom em iOS quando focando inputs
+    document.addEventListener('touchstart', function() {}, true);
+</script>
+
+</body>
+</html>

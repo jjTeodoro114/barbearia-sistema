@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tela Caixa</title>
+
+  <!-- Fonte decorativa -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Cinzel Decorative', serif;
+    }
+    body, html{
+      height:100%;
+      background:#000;
+      color:#fff;
+    }
+    .container{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      padding:10px;
+    }
+    .logo{
+      width:95%;
+      max-width:450px;
+      margin-top:15px;
+    }
+    h2{
+      margin:15px 0 25px 0;
+      font-size:26px;
+      text-align:center;
+    }
+    form{
+      width:100%;
+      max-width:350px;
+      display:flex;
+      flex-direction:column;
+      gap:25px;
+    }
+    .campo{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:15px;
+    }
+    label{
+      font-size:18px;
+      min-width:120px;
+      text-align:left;
+    }
+    input{
+      flex:1;
+      padding:12px 18px;
+      border:none;
+      background:#cfcfcf;
+      border-radius:25px;
+      font-size:16px;
+      color:#000;
+      min-height:45px;
+    }
+    input::placeholder{
+      color:#666;
+    }
+    #caixa{
+      text-align:right;
+      font-weight:bold;
+    }
+    button{
+      align-self:center;
+      margin-top:30px;
+      padding:12px 40px;
+      font-size:18px;
+      background:#cfcfcf;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition:0.3s;
+      min-height:50px;
+    }
+    button:hover{
+      transform:scale(1.06);
+    }
+
+    /* Media Queries para Mobile */
+    @media (max-width: 480px) {
+      .container{
+        padding:15px;
+      }
+      .logo{
+        width:98%;
+        margin-top:10px;
+      }
+      h2{
+        font-size:22px;
+        margin:12px 0 20px 0;
+      }
+      form{
+        gap:20px;
+      }
+      .campo{
+        flex-direction:column;
+        align-items:stretch;
+        gap:8px;
+      }
+      label{
+        font-size:16px;
+        text-align:center;
+        min-width:auto;
+      }
+      input{
+        padding:14px 20px;
+        font-size:16px;
+        min-height:50px;
+      }
+      button{
+        font-size:16px;
+        padding:14px 35px;
+        margin-top:25px;
+      }
+    }
+
+    @media (max-width: 320px) {
+      .logo{
+        width:99%;
+      }
+      h2{
+        font-size:20px;
+        margin:10px 0 18px 0;
+      }
+      label{
+        font-size:15px;
+      }
+      input{
+        font-size:15px;
+        padding:12px 16px;
+      }
+      button{
+        font-size:15px;
+        padding:12px 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <img src="Logo Cria.jpg" class="logo" alt="Logo">
+
+  <h2 id="saudacao">Bom Dia!</h2>
+
+  <form id="caixaForm">
+    <div class="campo">
+      <label for="nome">NOME</label>
+      <input type="text" id="nome" required>
+    </div>
+
+    <div class="campo">
+      <label for="data">DATA</label>
+      <input type="date" id="data" required>
+    </div>
+
+    <div class="campo">
+      <label for="caixa">Caixa de Hoje</label>
+      <input type="text" id="caixa" placeholder="R$ 0,00" required>
+    </div>
+
+    <button type="submit">SALVAR</button>
+  </form>
+</div>
+
+<script>
+  // Mudar saudação conforme horário
+  (function(){
+    const h  = new Date().getHours();
+    const el = document.getElementById('saudacao');
+    if(h >= 6 && h < 12){
+      el.innerText = 'Bom Dia!';
+    } else if(h >= 12 && h < 18){
+      el.innerText = 'Boa Tarde!';
+    } else {
+      el.innerText = 'Boa Noite!';
+    }
+  })();
+
+  // Função para formatar valor em Real
+  function formatarReal(valor) {
+    // Remove tudo que não é número
+    valor = valor.replace(/\D/g, '');
+    
+    // Converte para centavos
+    valor = (valor / 100).toFixed(2) + '';
+    
+    // Adiciona separadores de milhares e decimais
+    valor = valor.replace(".", ",");
+    valor = valor.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+    
+    return 'R$ ' + valor;
+  }
+
+  // Função para obter valor numérico do campo formatado
+  function obterValorNumerico(valorFormatado) {
+    return parseFloat(valorFormatado
+      .replace('R$ ', '')
+      .replace(/\./g, '')
+      .replace(',', '.')) || 0;
+  }
+
+  // Configurar formatação do campo caixa
+  document.addEventListener('DOMContentLoaded', function() {
+    const campoCaixa = document.getElementById('caixa');
+    
+    // Formatação em tempo real
+    campoCaixa.addEventListener('input', function(e) {
+      let valor = e.target.value;
+      e.target.value = formatarReal(valor);
+    });
+    
+    // Ao focar no campo - limpa se estiver vazio
+    campoCaixa.addEventListener('focus', function(e) {
+      if (e.target.value === 'R$ 0,00') {
+        e.target.value = '';
+      }
+    });
+    
+    // Ao perder foco - adiciona R$ 0,00 se estiver vazio
+    campoCaixa.addEventListener('blur', function(e) {
+      if (e.target.value === '' || e.target.value === 'R$ ') {
+        e.target.value = 'R$ 0,00';
+      }
+    });
+
+    // Inicializar com valor padrão
+    campoCaixa.value = 'R$ 0,00';
+
+    // Definir data atual automaticamente
+    const hoje = new Date();
+    const dataFormatada = hoje.toISOString().split('T')[0];
+    document.getElementById('data').value = dataFormatada;
+  });
+
+  // Submissão do formulário
+  document.getElementById('caixaForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const nome = document.getElementById("nome").value;
+    const data = document.getElementById("data").value;
+    const caixaFormatado = document.getElementById("caixa").value;
+    const caixaNumerico = obterValorNumerico(caixaFormatado);
+
+    // Formatar data para exibição brasileira
+    const dataObj = new Date(data + 'T00:00:00');
+    const dataExibicao = dataObj.toLocaleDateString('pt-BR');
+
+    // Salvar dados no localStorage
+    const dadosCaixa = {
+      nome: nome,
+      data: dataExibicao,
+      caixa: caixaNumerico,
+      timestamp: new Date().getTime()
+    };
+
+    try {
+      localStorage.setItem('abertura-caixa', JSON.stringify(dadosCaixa));
+      
+      // Mostrar confirmação
+      alert(`Caixa salvo com sucesso!\n\nNome: ${nome}\nData: ${dataExibicao}\nCaixa: ${caixaFormatado}`);
+      
+      // Redirecionar para o menu
+      window.location.href = 'menu.html';
+      
+    } catch (error) {
+      console.error('Erro ao salvar dados:', error);
+      alert('Erro ao salvar dados do caixa!');
+    }
+  });
+</script>
+
+</body>
+</html>
+</qodoArtifact>

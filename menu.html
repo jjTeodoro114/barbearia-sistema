@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tela Menu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+  }
+  body,html{
+    height:100%;
+    background:#000;
+    color:#fff;
+    font-family:'Cinzel Decorative', serif;
+  }
+  .container{
+    position:relative;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    gap:60px;
+    padding:20px;
+  }
+  .logo-fundo{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    opacity:0.2;
+    width:70%;
+    max-width:500px;
+    z-index:0;
+  }
+  .botao-sair{
+    position:absolute;
+    top:20px;
+    right:20px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 20px;
+    background:rgba(231,76,60,0.2);
+    border:2px solid #e74c3c;
+    border-radius:25px;
+    color:#fff;
+    font-size:14px;
+    font-family:'Cinzel Decorative', serif;
+    cursor:pointer;
+    transition:all 0.3s ease;
+    z-index:10;
+    text-decoration:none;
+  }
+  .botao-sair:hover{
+    background:#e74c3c;
+    transform:scale(1.05);
+    box-shadow:0 5px 15px rgba(231,76,60,0.4);
+  }
+  .botao-sair:active{
+    transform:scale(0.98);
+  }
+  .botao-sair i{
+    font-size:16px;
+  }
+  .menu-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:15px;
+    cursor:pointer;
+    z-index:1;
+    transition:all 0.3s ease;
+    padding:20px;
+    border-radius:15px;
+    min-width:120px;
+  }
+  .menu-item:hover{
+    transform:scale(1.1);
+    background:rgba(255,255,255,0.1);
+    box-shadow:0 8px 25px rgba(255,255,255,0.2);
+  }
+  .menu-icon{
+    font-size:70px;
+    color:#fff;
+    transition:all 0.3s ease;
+  }
+  .menu-item:hover .menu-icon{
+    color:#e63a3a;
+    text-shadow:0 0 20px rgba(255, 0, 0, 0.5);
+  }
+  .menu-label{
+    font-size:18px;
+    font-weight:bold;
+    text-align:center;
+    letter-spacing:1px;
+    opacity:0.9;
+    transition:all 0.3s ease;
+  }
+  .menu-item:hover .menu-label{
+    opacity:1;
+    color:#ef0a0a;
+  }
+
+  /* Responsividade Mobile */
+  @media (max-width: 768px) {
+    .container{
+      gap:50px;
+      padding:15px;
+    }
+    .logo-fundo{
+      width:80%;
+    }
+    .menu-icon{
+      font-size:60px;
+    }
+    .menu-label{
+      font-size:16px;
+    }
+    .menu-item{
+      padding:15px;
+      min-width:100px;
+    }
+    .botao-sair{
+      top:15px;
+      right:15px;
+      padding:8px 16px;
+      font-size:12px;
+      gap:6px;
+    }
+    .botao-sair i{
+      font-size:14px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container{
+      gap:40px;
+    }
+    .logo-fundo{
+      width:90%;
+    }
+    .menu-icon{
+      font-size:50px;
+    }
+    .menu-label{
+      font-size:14px;
+    }
+    .menu-item{
+      padding:12px;
+      gap:10px;
+    }
+    .botao-sair{
+      top:10px;
+      right:10px;
+      padding:6px 12px;
+      font-size:11px;
+      gap:4px;
+    }
+    .botao-sair i{
+      font-size:12px;
+    }
+  }
+
+  /* Animação de entrada */
+  .menu-item{
+    animation:fadeInUp 0.6s ease forwards;
+    opacity:0;
+    transform:translateY(30px);
+  }
+  .menu-item:nth-child(3){animation-delay:0.1s;}
+  .menu-item:nth-child(4){animation-delay:0.2s;}
+  .menu-item:nth-child(5){animation-delay:0.3s;}
+  .menu-item:nth-child(6){animation-delay:0.4s;}
+
+  .botao-sair{
+    animation:fadeInDown 0.5s ease forwards;
+    opacity:0;
+    transform:translateY(-20px);
+  }
+
+  @keyframes fadeInUp{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  @keyframes fadeInDown{
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  /* Efeito de clique */
+  .menu-item:active{
+    transform:scale(0.95);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Botão Sair -->
+    <a href="Login.html" class="botao-sair">
+        <i class="fa-solid fa-sign-out-alt"></i>
+        <span>SAIR</span>
+    </a>
+
+    <img src="Logo Cria.jpg" class="logo-fundo" alt="Logo">
+
+    <div class="menu-item" onclick="window.location.href='cortes.html'">
+        <i class="fa-solid fa-scissors menu-icon"></i>
+        <span class="menu-label">CORTES</span>
+    </div>
+
+    <div class="menu-item" onclick="window.location.href='clientes.html'">
+        <i class="fa-solid fa-user menu-icon"></i>
+        <span class="menu-label">CLIENTES</span>
+    </div>
+
+    <div class="menu-item" onclick="window.location.href='loja.html'">
+        <i class="fa-solid fa-store menu-icon"></i>
+        <span class="menu-label">LOJA</span>
+    </div>
+
+    <div class="menu-item" onclick="window.location.href='caixa.html'">
+        <i class="fa-solid fa-cash-register menu-icon"></i>
+        <span class="menu-label">CAIXA</span>
+    </div>
+</div>
+
+</body>
+</html>

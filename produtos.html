@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciar Serviços</title>
+
+  <!-- Fonte Decorativa -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body,html{
+      height:100%;
+      background:#000;
+      color:#fff;
+      font-family:'Cinzel Decorative', serif;
+      overflow-x:hidden;
+    }
+    .container{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:20px;
+      gap:25px;
+      position:relative;
+    }
+    .logo{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:60%;
+      max-width:400px;
+      opacity:0.2;
+      z-index:0;
+    }
+    .titulo{
+      font-size:28px;
+      text-align:center;
+      margin:10px 0;
+      color:#e74c3c;
+      z-index:1;
+      position:relative;
+    }
+    .form-container{
+      width:100%;
+      max-width:400px;
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:20px;
+      margin-bottom:10px;
+      z-index:1;
+      position:relative;
+    }
+    .form-titulo{
+      font-size:20px;
+      color:#e74c3c;
+      text-align:center;
+      margin-bottom:20px;
+    }
+    .campo{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:15px;
+    }
+    .campo label{
+      font-size:16px;
+      color:#fff;
+    }
+    .campo input{
+      padding:12px 18px;
+      border:1px solid #333;
+      background:#222;
+      border-radius:25px;
+      font-size:16px;
+      color:#fff;
+      min-height:50px;
+    }
+    .campo input::placeholder{
+      color:#666;
+    }
+    .campo input:focus{
+      outline:none;
+      border-color:#e74c3c;
+      box-shadow:0 0 10px rgba(231,76,60,0.3);
+    }
+    .botoes-form{
+      display:flex;
+      gap:10px;
+      margin-top:15px;
+    }
+    .botao-form{
+      flex:1;
+      padding:12px;
+      font-size:16px;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-family:'Cinzel Decorative', serif;
+      min-height:45px;
+    }
+    .botao-adicionar{
+      background:#e74c3c;
+      color:#fff;
+    }
+    .botao-adicionar:hover{
+      background:#c0392b;
+      transform:scale(1.05);
+    }
+    .botao-cancelar{
+      background:#666;
+      color:#fff;
+    }
+    .botao-cancelar:hover{
+      background:#777;
+      transform:scale(1.05);
+    }
+    .lista-container{
+      width:100%;
+      max-width:400px;
+      z-index:1;
+      position:relative;
+    }
+    .lista-titulo{
+      font-size:20px;
+      margin-bottom:15px;
+      text-align:center;
+      color:#e74c3c;
+    }
+    .servico-item{
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:15px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      min-height:60px;
+    }
+    .servico-info{
+      flex:1;
+    }
+    .servico-nome{
+      font-size:16px;
+      font-weight:bold;
+      margin-bottom:5px;
+    }
+    .servico-preco{
+      font-size:18px;
+      color:#e74c3c;
+      font-weight:bold;
+    }
+    .servico-acoes{
+      display:flex;
+      gap:10px;
+    }
+    .botao-acao{
+      width:40px;
+      height:40px;
+      border:none;
+      border-radius:50%;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+    }
+    .botao-editar{
+      background:#3498db;
+      color:#fff;
+    }
+    .botao-editar:hover{
+      background:#2980b9;
+      transform:scale(1.1);
+    }
+    .botao-excluir{
+      background:#e74c3c;
+      color:#fff;
+    }
+    .botao-excluir:hover{
+      background:#c0392b;
+      transform:scale(1.1);
+    }
+    .botoes-container{
+      display:flex;
+      gap:15px;
+      width:100%;
+      max-width:400px;
+      margin-top:20px;
+      z-index:1;
+      position:relative;
+    }
+    .botao{
+      flex:1;
+      padding:15px;
+      font-size:18px;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-family:'Cinzel Decorative', serif;
+      min-height:55px;
+    }
+    .botao-voltar{
+      background:#333;
+      color:#fff;
+    }
+    .botao-voltar:hover{
+      background:#444;
+      transform:scale(1.05);
+    }
+    .lista-vazia{
+      text-align:center;
+      color:#666;
+      font-style:italic;
+      padding:30px;
+      background:#111;
+      border-radius:15px;
+      border:2px dashed #333;
+    }
+
+    /* Responsividade Mobile */
+    @media (max-width: 768px) {
+      .container{
+        padding:15px;
+        gap:20px;
+      }
+      .logo{
+        width:70%;
+        max-width:350px;
+      }
+      .titulo{
+        font-size:24px;
+      }
+      .form-container{
+        max-width:350px;
+        padding:15px;
+      }
+      .lista-container{
+        max-width:350px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container{
+        padding:10px;
+        gap:18px;
+      }
+      .logo{
+        width:80%;
+        max-width:300px;
+      }
+      .titulo{
+        font-size:22px;
+      }
+      .campo label{
+        font-size:14px;
+      }
+      .campo input{
+        font-size:15px;
+        padding:10px 15px;
+      }
+      .servico-item{
+        padding:12px;
+        min-height:55px;
+        flex-direction:column;
+        align-items:stretch;
+        gap:10px;
+      }
+      .servico-acoes{
+        justify-content:center;
+      }
+      .botoes-container{
+        flex-direction:column;
+        gap:12px;
+      }
+      .botao{
+        font-size:16px;
+        padding:12px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container{
+        padding:8px;
+        gap:15px;
+      }
+      .logo{
+        width:85%;
+        max-width:250px;
+      }
+      .titulo{
+        font-size:20px;
+      }
+      .form-titulo{
+        font-size:18px;
+      }
+      .lista-titulo{
+        font-size:18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Logo centralizada no fundo -->
+  <img src="Logo Cria.jpg" alt="Logo" class="logo">
+  
+  <!-- Título -->
+  <h1 class="titulo">GERENCIAR SERVIÇOS</h1>
+
+  <!-- Formulário para Adicionar/Editar -->
+  <div class="form-container">
+    <h2 class="form-titulo" id="formTitulo">ADICIONAR NOVO SERVIÇO</h2>
+    
+    <div class="campo">
+      <label for="nomeServico">Nome do Serviço</label>
+      <input type="text" id="nomeServico" placeholder="Ex: Corte Simples" required>
+    </div>
+
+    <div class="campo">
+      <label for="precoServico">Preço (R$)</label>
+      <input type="text" id="precoServico" placeholder="Ex: 25,00" required>
+    </div>
+
+    <div class="botoes-form">
+      <button class="botao-form botao-adicionar" id="botaoSalvar" onclick="salvarServico()">
+        <i class="fa-solid fa-plus"></i> ADICIONAR
+      </button>
+      <button class="botao-form botao-cancelar" id="botaoCancelar" onclick="cancelarEdicao()" style="display:none;">
+        <i class="fa-solid fa-times"></i> CANCELAR
+      </button>
+    </div>
+  </div>
+
+  <!-- Lista de Serviços -->
+  <div class="lista-container">
+    <h2 class="lista-titulo">SERVIÇOS CADASTRADOS</h2>
+    <div id="listaServicos">
+      <!-- Serviços serão carregados via JavaScript -->
+    </div>
+  </div>
+
+  <!-- Botões -->
+  <div class="botoes-container">
+    <button class="botao botao-voltar" onclick="window.location.href='cortes.html'">
+      <i class="fa-solid fa-arrow-left"></i> VOLTAR
+    </button>
+  </div>
+</div>
+
+<script>
+  // Lista de serviços (simulando localStorage)
+  let servicos = [
+    { id: 1, nome: 'Corte Simples', preco: 25.00 },
+    { id: 2, nome: 'Corte + Barba', preco: 35.00 },
+    { id: 3, nome: 'Corte + Sobrancelha', preco: 30.00 },
+    { id: 4, nome: 'Corte Completo', preco: 45.00 },
+    { id: 5, nome: 'Apenas Barba', preco: 15.00 },
+    { id: 6, nome: 'Apenas Sobrancelha', preco: 10.00 },
+    { id: 7, nome: 'Lavagem + Corte', preco: 30.00 },
+    { id: 8, nome: 'Tratamento Capilar', preco: 40.00 }
+  ];
+
+  let editandoId = null;
+  let proximoId = 9;
+
+  // Formatação de moeda brasileira
+  function formatarMoeda(valor) {
+    valor = valor.replace(/\D/g, '');
+    valor = (valor / 100).toFixed(2) + '';
+    valor = valor.replace(".", ",");
+    valor = valor.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+    return valor;
+  }
+
+  // Obter valor numérico da moeda
+  function obterValorNumerico(valorFormatado) {
+    return parseFloat(valorFormatado.replace(/\./g, '').replace(',', '.')) || 0;
+  }
+
+  // Carregar lista de serviços
+  function carregarServicos() {
+    const lista = document.getElementById('listaServicos');
+    
+    if (servicos.length === 0) {
+      lista.innerHTML = '<div class="lista-vazia">Nenhum serviço cadastrado</div>';
+      return;
+    }
+
+    lista.innerHTML = '';
+    servicos.forEach(servico => {
+      const item = document.createElement('div');
+      item.className = 'servico-item';
+      
+      item.innerHTML = `
+        <div class="servico-info">
+          <div class="servico-nome">${servico.nome}</div>
+          <div class="servico-preco">R$ ${servico.preco.toFixed(2).replace('.', ',')}</div>
+        </div>
+        <div class="servico-acoes">
+          <button class="botao-acao botao-editar" onclick="editarServico(${servico.id})" title="Editar">
+            <i class="fa-solid fa-edit"></i>
+          </button>
+          <button class="botao-acao botao-excluir" onclick="excluirServico(${servico.id})" title="Excluir">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `;
+      lista.appendChild(item);
+    });
+  }
+
+  // Salvar serviço (adicionar ou editar)
+  function salvarServico() {
+    const nome = document.getElementById('nomeServico').value.trim();
+    const precoTexto = document.getElementById('precoServico').value.trim();
+    
+    if (!nome || !precoTexto) {
+      alert('Preencha todos os campos!');
+      return;
+    }
+
+    const preco = obterValorNumerico(precoTexto);
+    if (preco <= 0) {
+      alert('Digite um preço válido!');
+      return;
+    }
+
+    if (editandoId) {
+      // Editando serviço existente
+      const index = servicos.findIndex(s => s.id === editandoId);
+      if (index > -1) {
+        servicos[index] = { id: editandoId, nome, preco };
+      }
+      editandoId = null;
+    } else {
+      // Adicionando novo serviço
+      servicos.push({ id: proximoId++, nome, preco });
+    }
+
+    limparFormulario();
+    carregarServicos();
+    
+    // Aqui você salvaria no localStorage ou banco de dados
+    // localStorage.setItem('servicos', JSON.stringify(servicos));
+    
+    alert('Serviço salvo com sucesso!');
+  }
+
+  // Editar serviço
+  function editarServico(id) {
+    const servico = servicos.find(s => s.id === id);
+    if (!servico) return;
+
+    document.getElementById('nomeServico').value = servico.nome;
+    document.getElementById('precoServico').value = servico.preco.toFixed(2).replace('.', ',');
+    
+    editandoId = id;
+    
+    // Alterar interface para modo edição
+    document.getElementById('formTitulo').textContent = 'EDITAR SERVIÇO';
+    document.getElementById('botaoSalvar').innerHTML = '<i class="fa-solid fa-save"></i> SALVAR';
+    document.getElementById('botaoCancelar').style.display = 'block';
+  }
+
+  // Cancelar edição
+  function cancelarEdicao() {
+    editandoId = null;
+    limparFormulario();
+  }
+
+  // Excluir serviço
+  function excluirServico(id) {
+    const servico = servicos.find(s => s.id === id);
+    if (!servico) return;
+
+    if (confirm(`Tem certeza que deseja excluir "${servico.nome}"?`)) {
+      servicos = servicos.filter(s => s.id !== id);
+      carregarServicos();
+      
+      // Aqui você salvaria no localStorage ou banco de dados
+      // localStorage.setItem('servicos', JSON.stringify(servicos));
+      
+      alert('Serviço excluído com sucesso!');
+    }
+  }
+
+  // Limpar formulário
+  function limparFormulario() {
+    document.getElementById('nomeServico').value = '';
+    document.getElementById('precoServico').value = '';
+    
+    // Voltar interface para modo adicionar
+    document.getElementById('formTitulo').textContent = 'ADICIONAR NOVO SERVIÇO';
+    document.getElementById('botaoSalvar').innerHTML = '<i class="fa-solid fa-plus"></i> ADICIONAR';
+    document.getElementById('botaoCancelar').style.display = 'none';
+  }
+
+  // Inicializar página
+  document.addEventListener('DOMContentLoaded', function() {
+    carregarServicos();
+    
+    // Formatação automática do campo preço
+    const campoPreco = document.getElementById('precoServico');
+    campoPreco.addEventListener('input', function(e) {
+      let valor = e.target.value;
+      e.target.value = formatarMoeda(valor);
+    });
+
+    // Limpar campo preço ao focar se estiver vazio
+    campoPreco.addEventListener('focus', function(e) {
+      if (e.target.value === '0,00') {
+        e.target.value = '';
+      }
+    });
+
+    // Adicionar 0,00 se sair vazio
+    campoPreco.addEventListener('blur', function(e) {
+      if (e.target.value === '') {
+        e.target.value = '0,00';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
+</qodoArtifact>
+

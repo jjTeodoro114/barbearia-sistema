@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscar Clientes</title>
+
+  <!-- Fonte Decorativa -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body,html{
+      height:100%;
+      background:#000;
+      color:#fff;
+      font-family:'Cinzel Decorative', serif;
+      overflow-x:hidden;
+    }
+    .container{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:20px;
+      gap:25px;
+      position:relative;
+    }
+    .logo{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:60%;
+      max-width:400px;
+      opacity:0.2;
+      z-index:0;
+    }
+    .titulo{
+      font-size:28px;
+      text-align:center;
+      margin:10px 0;
+      color:#e74c3c;
+      z-index:1;
+      position:relative;
+    }
+    .busca-container{
+      width:100%;
+      max-width:400px;
+      z-index:1;
+      position:relative;
+      margin-bottom:10px;
+    }
+    .campo-busca{
+      width:100%;
+      padding:12px 18px;
+      border:1px solid #333;
+      background:#111;
+      border-radius:25px;
+      font-size:16px;
+      color:#fff;
+      min-height:50px;
+    }
+    .campo-busca::placeholder{
+      color:#666;
+    }
+    .campo-busca:focus{
+      outline:none;
+      border-color:#e74c3c;
+      box-shadow:0 0 10px rgba(231,76,60,0.3);
+    }
+    .stats-container{
+      width:100%;
+      max-width:400px;
+      display:flex;
+      gap:10px;
+      z-index:1;
+      position:relative;
+      margin-bottom:10px;
+    }
+    .stat-item{
+      flex:1;
+      background:#111;
+      border:1px solid #333;
+      border-radius:15px;
+      padding:10px;
+      text-align:center;
+    }
+    .stat-numero{
+      font-size:20px;
+      color:#e74c3c;
+      font-weight:bold;
+    }
+    .stat-label{
+      font-size:12px;
+      color:#ccc;
+      margin-top:2px;
+    }
+    .clientes-container{
+      width:100%;
+      max-width:400px;
+      z-index:1;
+      position:relative;
+      flex:1;
+      overflow-y:auto;
+      max-height:50vh;
+    }
+    .cliente-item{
+      background:#111;
+      border:2px solid #333;
+      border-radius:15px;
+      padding:15px;
+      margin-bottom:10px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      min-height:100px;
+    }
+    .cliente-item:hover{
+      border-color:#e74c3c;
+      background:#1a1a1a;
+      transform:scale(1.02);
+    }
+    .cliente-item.inativo{
+      opacity:0.6;
+      border-color:#666;
+    }
+    .cliente-item.devedor{
+      border-color:#f39c12;
+    }
+    .cliente-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .cliente-nome{
+      font-size:18px;
+      font-weight:bold;
+      color:#fff;
+    }
+    .cliente-status{
+      font-size:12px;
+      padding:3px 8px;
+      border-radius:10px;
+      font-weight:bold;
+    }
+    .cliente-status.ativo{
+      background:#27ae60;
+      color:#fff;
+    }
+    .cliente-status.inativo{
+      background:#e74c3c;
+      color:#fff;
+    }
+    .cliente-info{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:5px;
+    }
+    .cliente-telefone{
+      font-size:14px;
+      color:#ccc;
+    }
+    .cliente-cpf{
+      font-size:14px;
+      color:#999;
+    }
+    .cliente-debito{
+      font-size:16px;
+      color:#f39c12;
+      font-weight:bold;
+      text-align:center;
+      margin:5px 0;
+    }
+    .cliente-debito.zero{
+      color:#27ae60;
+    }
+    .cliente-cadastro{
+      font-size:12px;
+      color:#666;
+      font-style:italic;
+    }
+    .botoes-container{
+      display:flex;
+      gap:15px;
+      width:100%;
+      max-width:400px;
+      margin-top:20px;
+      z-index:1;
+      position:relative;
+    }
+    .botao{
+      flex:1;
+      padding:15px;
+      font-size:18px;
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-family:'Cinzel Decorative', serif;
+      min-height:55px;
+    }
+    .botao-voltar{
+      background:#333;
+      color:#fff;
+    }
+    .botao-voltar:hover{
+      background:#444;
+      transform:scale(1.05);
+    }
+    .clientes-vazio{
+      text-align:center;
+      color:#666;
+      font-style:italic;
+      padding:40px;
+      background:#111;
+      border-radius:15px;
+      border:2px dashed #333;
+    }
+    .clientes-vazio i{
+      font-size:48px;
+      margin-bottom:15px;
+      color:#444;
+    }
+
+    /* Modal Base */
+    .modal{
+      display:none;
+      position:fixed;
+      z-index:1000;
+      left:0;
+      top:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.8);
+      overflow-y:auto;
+    }
+    .modal-content{
+      background:#111;
+      margin:2% auto;
+      padding:20px;
+      border:2px solid #e74c3c;
+      border-radius:15px;
+      width:90%;
+      max-width:500px;
+      position:relative;
+      max-height:90vh;
+      overflow-y:auto;
+    }
+    .modal-close{
+      position:absolute;
+      right:15px;
+      top:15px;
+      font-size:24px;
+      cursor:pointer;
+      color:#e74c3c;
+    }
+    .modal-close:hover{
+      color:#c0392b;
+    }
+    .modal-titulo{
+      font-size:20px;
+      color:#e74c3c;
+      margin-bottom:15px;
+      text-align:center;
+    }
+    .modal-info{
+      margin-bottom:15px;
+    }
+    .modal-label{
+      font-size:14px;
+      color:#ccc;
+      margin-bottom:3px;
+    }
+    .modal-valor{
+      font-size:16px;
+      color:#fff;
+      font-weight:bold;
+    }
+    .modal-debito{
+      background:#222;
+      border:2px solid #f39c12;
+      border-radius:10px;
+      padding:15px;
+      text-align:center;
+      margin:15px 0;
+    }
+    .modal-debito.zero{
+      border-color:#27ae60;
+    }
+    .debito-valor{
+      font-size:24px;
+      color:#f39c12;
+      font-weight:bold;
+    }
+    .debito-valor.zero{
+      color:#27ae60;
+    }
+    .debito-label{
+      font-size:12px;
+      color:#ccc;
+      margin-top:5px;
+    }
+
+    /* Seção de Último Pagamento */
+    .ultimo-pagamento-container{
+      background:#222;
+      border:2px solid #9b59b6;
+      border-radius:10px;
+      padding:15px;
+      text-align:center;
+      margin:15px 0;
+    }
+    .ultimo-pagamento-container.sem-pagamento{
+      border-color:#666;
+      opacity:0.7;
+    }
+    .ultimo-pagamento-titulo{
+      font-size:14px;
+      color:#9b59b6;
+      margin-bottom:8px;
+      font-weight:bold;
+    }
+    .ultimo-pagamento-titulo.sem-pagamento{
+      color:#666;
+    }
+    .ultimo-pagamento-valor{
+      font-size:20px;
+      color:#9b59b6;
+      font-weight:bold;
+      margin-bottom:3px;
+    }
+    .ultimo-pagamento-valor.sem-pagamento{
+      color:#666;
+      font-size:16px;
+    }
+    .ultimo-pagamento-data{
+      font-size:12px;
+      color:#ccc;
+    }
+    .ultimo-pagamento-data.sem-pagamento{
+      color:#666;
+    }
+
+    .produtos-container{
+      background:#222;
+      border-radius:10px;
+      padding:15px;
+      margin:15px 0;
+    }
+    .produtos-titulo{
+      font-size:16px;
+      color:#e74c3c;
+      margin-bottom:10px;
+      text-align:center;
+    }
+    .produto-item-modal{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:8px 0;
+      border-bottom:1px solid #333;
+    }
+    .produto-item-modal:last-child{
+      border-bottom:none;
+    }
+    .produto-nome-modal{
+      font-size:14px;
+      color:#fff;
+    }
+    .produto-preco-modal{
+      font-size:14px;
+      color:#f39c12;
+      font-weight:bold;
+    }
+    .produto-data-modal{
+      font-size:12px;
+      color:#666;
+    }
+    .produtos-vazio{
+      text-align:center;
+      color:#666;
+      font-style:italic;
+      padding:20px;
+    }
+    .modal-botoes{
+      display:flex;
+      gap:10px;
+      margin-top:20px;
+      flex-wrap:wrap;
+    }
+    .modal-botao{
+      flex:1;
+      min-width:120px;
+      padding:10px;
+      border:none;
+      border-radius:20px;
+      cursor:pointer;
+      font-family:'Cinzel Decorative', serif;
+      font-size:14px;
+      transition:all 0.3s ease;
+    }
+    .modal-botao.editar{
+      background:#3498db;
+      color:#fff;
+    }
+    .modal-botao.editar:hover{
+      background:#2980b9;
+    }
+    .modal-botao.status{
+      background:#f39c12;
+      color:#fff;
+    }
+    .modal-botao.status:hover{
+      background:#e67e22;
+    }
+    .modal-botao.produto{
+      background:#27ae60;
+      color:#fff;
+    }
+    .modal-botao.produto:hover{
+      background:#229954;
+    }
+    .modal-botao.pagamento{
+      background:#9b59b6;
+      color:#fff;
+    }
+    .modal-botao.pagamento:hover{
+      background:#8e44ad;
+    }
+
+    /* Modal de Edição */
+    .modal-edicao{
+      border-color:#3498db;
+    }
+    .campo-edicao{
+      margin-bottom:15px;
+    }
+    .campo-edicao label{
+      display:block;
+      font-size:14px;
+      color:#ccc;
+      margin-bottom:5px;
+    }
+    .campo-edicao input{
+      width:100%;
+      padding:10px 15px;
+      border:1px solid #333;
+      background:#222;
+      border-radius:20px;
+      font-size:16px;
+      color:#fff;
+    }
+    .campo-edicao input:focus{
+      outline:none;
+      border-color:#3498db;
+      box-shadow:0 0 10px rgba(52,152,219,0.3);
+    }
+    .campo-edicao input.erro{
+      border-color:#e74c3c;
+    }
+    .botoes-edicao{
+      display:flex;
+      gap:10px;
+      margin-top:20px;
+    }
+    .botao-edicao{
+      flex:1;
+      padding:12px;
+      border:none;
+      border-radius:20px;
+      cursor:pointer;
+      font-family:'Cinzel Decorative', serif;
+      font-size:14px;
+      transition:all 0.3s ease;
+    }
+    .botao-cancelar{
+      background:#666;
+      color:#fff;
+    }
+    .botao-cancelar:hover{
+      background:#777;
+    }
+    .botao-salvar{
+      background:#3498db;
+      color:#fff;
+    }
+    .botao-salvar:hover{
+      background:#2980b9;
+    }
+
+    /* Modal de Adicionar Produto */
+    .modal-produto{
+      border-color:#27ae60;
+    }
+    .produtos-tabs{
+      display:flex;
+      gap:10px;
+      margin-bottom:15px;
+    }
+    .tab-button{
+      flex:1;
+      padding:8px;
+      background:#333;
+      color:#fff;
+      border:none;
+      border-radius:15px;
+      cursor:pointer;
+      font-family:'Cinzel Decorative', serif;
+      font-size:12px;
+      transition:all 0.3s ease;
+    }
+    .tab-button.active{
+      background:#27ae60;
+    }
+    .produtos-grid{
+      max-height:200px;
+      overflow-y:auto;
+      margin-bottom:15px;
+    }
+    .produto-opcao{
+      background:#222;
+      border:2px solid #333;
+      border-radius:10px;
+      padding:10px;
+      margin-bottom:8px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .produto-opcao:hover{
+      border-color:#27ae60;
+    }
+    .produto-opcao.selecionado{
+      border-color:#27ae60;
+      background:#1a2a1a;
+    }
+    .produto-personalizado{
+      background:#222;
+      border-radius:10px;
+      padding:15px;
+      margin-top:10px;
+    }
+    .produto-personalizado h4{
+      color:#27ae60;
+      margin-bottom:10px;
+      font-size:14px;
+    }
+
+    /* Modal de Pagamento */
+    .modal-pagamento{
+      border-color:#9b59b6;
+    }
+    .debito-info{
+      background:#222;
+      border:2px solid #f39c12;
+      border-radius:10px;
+      padding:15px;
+      text-align:center;
+      margin-bottom:15px;
+    }
+    .valor-pagamento{
+      width:100%;
+      padding:12px 18px;
+      border:1px solid #333;
+      background:#222;
+      border-radius:20px;
+      font-size:18px;
+      color:#fff;
+      text-align:center;
+      font-weight:bold;
+    }
+    .valor-pagamento:focus{
+      outline:none;
+      border-color:#9b59b6;
+      box-shadow:0 0 10px rgba(155,89,182,0.3);
+    }
+
+    /* Responsividade Mobile */
+    @media (max-width: 768px) {
+      .container{
+        padding:15px;
+        gap:20px;
+      }
+      .logo{
+        width:70%;
+        max-width:350px;
+      }
+      .titulo{
+        font-size:24px;
+      }
+      .busca-container{
+        max-width:350px;
+      }
+      .stats-container{
+        max-width:350px;
+      }
+      .clientes-container{
+        max-width:350px;
+      }
+      .modal-content{
+        width:95%;
+        margin:5% auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container{
+        padding:10px;
+        gap:18px;
+      }
+      .logo{
+        width:80%;
+        max-width:300px;
+      }
+      .titulo{
+        font-size:22px;
+      }
+      .campo-busca{
+        font-size:15px;
+        padding:10px 15px;
+      }
+      .cliente-item{
+        padding:12px;
+        min-height:90px;
+      }
+      .cliente-nome{
+        font-size:16px;
+      }
+      .botoes-container{
+        flex-direction:column;
+        gap:12px;
+      }
+      .botao{
+        font-size:16px;
+        padding:12px;
+      }
+      .modal-content{
+        margin:5% auto;
+        padding:15px;
+      }
+      .modal-botoes{
+        flex-direction:column;
+      }
+      .modal-botao{
+        min-width:auto;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container{
+        padding:8px;
+        gap:15px;
+      }
+      .logo{
+        width:85%;
+        max-width:250px;
+      }
+      .titulo{
+        font-size:20px;
+      }
+      .stat-numero{
+        font-size:18px;
+      }
+      .stat-label{
+        font-size:11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Logo centralizada no fundo -->
+  <img src="Logo Cria.jpg" alt="Logo" class="logo">
+  
+  <!-- Título -->
+  <h1 class="titulo">BUSCAR CLIENTES</h1>
+
+  <!-- Campo de Busca -->
+  <div class="busca-container">
+    <input type="text" class="campo-busca" id="campoBusca" placeholder="Buscar por nome, telefone ou CPF...">
+  </div>
+
+  <!-- Estatísticas -->
+  <div class="stats-container">
+    <div class="stat-item">
+      <div class="stat-numero" id="totalClientes">0</div>
+      <div class="stat-label">TOTAL</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-numero" id="clientesAtivos">0</div>
+      <div class="stat-label">ATIVOS</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-numero" id="totalDebitos">R$ 0</div>
+      <div class="stat-label">DÉBITOS</div>
+    </div>
+  </div>
+
+  <!-- Lista de Clientes -->
+  <div class="clientes-container">
+    <div id="listaClientes">
+      <!-- Clientes serão carregados via JavaScript -->
+    </div>
+  </div>
+
+  <!-- Botões -->
+  <div class="botoes-container">
+    <button class="botao botao-voltar" onclick="window.location.href='clientes.html'">
+      <i class="fa-solid fa-arrow-left"></i> VOLTAR
+    </button>
+  </div>
+</div>
+
+<!-- Modal para detalhes do cliente -->
+<div id="modalDetalhes" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="fecharModal()">&times;</span>
+    <h2 class="modal-titulo">DETALHES DO CLIENTE</h2>
+    
+    <div class="modal-info">
+      <div class="modal-label">Nome:</div>
+      <div class="modal-valor" id="modalNome">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Telefone:</div>
+      <div class="modal-valor" id="modalTelefone">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">CPF:</div>
+      <div class="modal-valor" id="modalCpf">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Data de Cadastro:</div>
+      <div class="modal-valor" id="modalDataCadastro">-</div>
+    </div>
+    
+    <div class="modal-info">
+      <div class="modal-label">Status:</div>
+      <div class="modal-valor" id="modalStatus">-</div>
+    </div>
+
+    <!-- Débito do Cliente -->
+    <div class="modal-debito" id="modalDebito">
+      <div class="debito-valor" id="modalDebitoValor">R$ 0,00</div>
+      <div class="debito-label">DÉBITO TOTAL</div>
+    </div>
+
+    <!-- Último Pagamento -->
+    <div class="ultimo-pagamento-container" id="ultimoPagamentoContainer">
+      <div class="ultimo-pagamento-titulo" id="ultimoPagamentoTitulo">ÚLTIMO PAGAMENTO</div>
+      <div class="ultimo-pagamento-valor" id="ultimoPagamentoValor">R$ 0,00</div>
+      <div class="ultimo-pagamento-data" id="ultimoPagamentoData">-</div>
+    </div>
+
+    <!-- Produtos/Serviços do Cliente -->
+    <div class="produtos-container">
+      <div class="produtos-titulo">PRODUTOS/SERVIÇOS ADICIONADOS</div>
+      <div id="modalProdutos">
+        <!-- Produtos serão carregados aqui -->
+      </div>
+    </div>
+
+    <div class="modal-botoes">
+      <button class="modal-botao editar" id="botaoEditar">
+        <i class="fa-solid fa-edit"></i> EDITAR
+      </button>
+      <button class="modal-botao status" id="botaoStatus">
+        <i class="fa-solid fa-toggle-on"></i> STATUS
+      </button>
+      <button class="modal-botao produto" id="botaoAdicionarProduto">
+        <i class="fa-solid fa-plus"></i> PRODUTO
+      </button>
+      <button class="modal-botao pagamento" id="botaoPagamento">
+        <i class="fa-solid fa-money-bill"></i> PAGAMENTO
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Edição -->
+<div id="modalEdicao" class="modal">
+  <div class="modal-content modal-edicao">
+    <span class="modal-close" onclick="fecharModalEdicao()">&times;</span>
+    <h2 class="modal-titulo">EDITAR CLIENTE</h2>
+    
+    <div class="campo-edicao">
+      <label for="editNome">Nome Completo:</label>
+      <input type="text" id="editNome" placeholder="Digite o nome completo">
+    </div>
+    
+    <div class="campo-edicao">
+      <label for="editTelefone">Telefone:</label>
+      <input type="text" id="editTelefone" placeholder="(00) 00000-0000">
+    </div>
+    
+    <div class="campo-edicao">
+      <label for="editCpf">CPF:</label>
+      <input type="text" id="editCpf" placeholder="000.000.000-00">
+    </div>
+
+    <div class="botoes-edicao">
+      <button class="botao-edicao botao-cancelar" onclick="fecharModalEdicao()">
+        <i class="fa-solid fa-times"></i> CANCELAR
+      </button>
+      <button class="botao-edicao botao-salvar" onclick="salvarEdicao()">
+        <i class="fa-solid fa-save"></i> SALVAR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Adicionar Produto -->
+<div id="modalAdicionarProduto" class="modal">
+  <div class="modal-content modal-produto">
+    <span class="modal-close" onclick="fecharModalProduto()">&times;</span>
+    <h2 class="modal-titulo">ADICIONAR PRODUTO/SERVIÇO</h2>
+    
+    <!-- Abas -->
+    <div class="produtos-tabs">
+      <button class="tab-button active" id="tabServicosModal" onclick="trocarTabModal('servicos')">
+        <i class="fa-solid fa-scissors"></i> SERVIÇOS
+      </button>
+      <button class="tab-button" id="tabProdutosModal" onclick="trocarTabModal('produtos')">
+        <i class="fa-solid fa-shopping-bag"></i> PRODUTOS
+      </button>
+    </div>
+
+    <!-- Grid de Produtos/Serviços -->
+    <div class="produtos-grid" id="produtosGridModal">
+      <!-- Produtos serão carregados via JavaScript -->
+    </div>
+
+    <!-- Produto Personalizado -->
+    <div class="produto-personalizado">
+      <h4>OU ADICIONAR PERSONALIZADO:</h4>
+      <div class="campo-edicao">
+        <label for="produtoNome">Nome:</label>
+        <input type="text" id="produtoNome" placeholder="Nome do produto/serviço">
+      </div>
+      <div class="campo-edicao">
+        <label for="produtoPreco">Preço (R$):</label>
+        <input type="text" id="produtoPreco" placeholder="0,00">
+      </div>
+    </div>
+
+    <div class="botoes-edicao">
+      <button class="botao-edicao botao-cancelar" onclick="fecharModalProduto()">
+        <i class="fa-solid fa-times"></i> CANCELAR
+      </button>
+      <button class="botao-edicao botao-salvar" onclick="adicionarProdutoCliente()">
+        <i class="fa-solid fa-plus"></i> ADICIONAR
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Pagamento -->
+<div id="modalPagamento" class="modal">
+  <div class="modal-content modal-pagamento">
+    <span class="modal-close" onclick="fecharModalPagamento()">&times;</span>
+    <h2 class="modal-titulo">REGISTRAR PAGAMENTO</h2>
+    
+    <div class="debito-info">
+      <div style="font-size:14px;color:#ccc;margin-bottom:5px;">DÉBITO ATUAL</div>
+      <div id="debitoAtual" style="font-size:24px;color:#f39c12;font-weight:bold;">R$ 0,00</div>
+    </div>
+
+    <div class="campo-edicao">
+      <label for="valorPagamento">Valor do Pagamento (R$):</label>
+      <input type="text" class="valor-pagamento" id="valorPagamento" placeholder="0,00">
+    </div>
+
+    <div class="botoes-edicao">
+      <button class="botao-edicao botao-cancelar" onclick="fecharModalPagamento()">
+        <i class="fa-solid fa-times"></i> CANCELAR
+      </button>
+      <button class="botao-edicao botao-salvar" onclick="processarPagamento()">
+        <i class="fa-solid fa-money-bill"></i> CONFIRMAR
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let clientes = [];
+  let clientesFiltrados = [];
+  let clienteSelecionado = null;
+  let servicos = [];
+  let produtos = [];
+  let tabAtivaModal = 'servicos';
+  let produtoSelecionadoModal = null;
+
+  // Carregar clientes do localStorage
+  function carregarClientes() {
+    try {
+      const clientesSalvos = localStorage.getItem('clientes');
+      if (clientesSalvos) {
+        clientes = JSON.parse(clientesSalvos);
+        // Garantir que todos os clientes tenham as propriedades necessárias
+        clientes = clientes.map(cliente => ({
+          ...cliente,
+          debito: cliente.debito || 0,
+          produtos: cliente.produtos || [],
+          pagamentos: cliente.pagamentos || [] // Histórico de pagamentos
+        }));
+      } else {
+        clientes = [];
+      }
+      clientesFiltrados = [...clientes];
+    } catch (error) {
+      console.error('Erro ao carregar clientes:', error);
+      clientes = [];
+      clientesFiltrados = [];
+    }
+  }
+
+  // Carregar produtos e serviços
+  function carregarProdutosServicos() {
+    try {
+      // Carregar serviços
+      const servicosSalvos = localStorage.getItem('servicos');
+      if (servicosSalvos) {
+        servicos = JSON.parse(servicosSalvos);
+      } else {
+        servicos = [
+          { id: 1, nome: 'Corte Simples', preco: 25.00 },
+          { id: 2, nome: 'Corte + Barba', preco: 35.00 },
+          { id: 3, nome: 'Apenas Barba', preco: 15.00 }
+        ];
+      }
+
+      // Carregar produtos
+      const produtosSalvos = localStorage.getItem('produtos-loja');
+      if (produtosSalvos) {
+        produtos = JSON.parse(produtosSalvos);
+      } else {
+        produtos = [
+          { id: 1001, nome: 'Pomada Modeladora', preco: 25.00 },
+          { id: 1002, nome: 'Shampoo Anticaspa', preco: 18.50 },
+          { id: 1003, nome: 'Óleo para Barba', preco: 32.00 }
+        ];
+      }
+    } catch (error) {
+      console.error('Erro ao carregar produtos/serviços:', error);
+      servicos = [];
+      produtos = [];
+    }
+  }
+
+  // Calcular estatísticas
+  function calcularEstatisticas() {
+    const ativos = clientes.filter(cliente => cliente.ativo).length;
+    const totalDebitos = clientes.reduce((sum, cliente) => sum + (cliente.debito || 0), 0);
+
+    document.getElementById('totalClientes').textContent = clientes.length;
+    document.getElementById('clientesAtivos').textContent = ativos;
+    document.getElementById('totalDebitos').textContent = `R$ ${totalDebitos.toFixed(2).replace('.', ',')}`;
+  }
+
+  // Exibir clientes na tela
+  function exibirClientes() {
+    const lista = document.getElementById('listaClientes');
+    
+    if (clientesFiltrados.length === 0) {
+      lista.innerHTML = `
+        <div class="clientes-vazio">
+          <i class="fa-solid fa-users-slash"></i><br>
+          ${clientes.length === 0 ? 'Nenhum cliente cadastrado ainda' : 'Nenhum resultado encontrado'}
+        </div>
+      `;
+      return;
+    }
+
+    lista.innerHTML = '';
+    clientesFiltrados.forEach(cliente => {
+      const item = document.createElement('div');
+      const debito = cliente.debito || 0;
+      item.className = `cliente-item ${!cliente.ativo ? 'inativo' : ''} ${debito > 0 ? 'devedor' : ''}`;
+      item.onclick = () => abrirDetalhes(cliente);
+      
+      item.innerHTML = `
+        <div class="cliente-header">
+          <div class="cliente-nome">${cliente.nome}</div>
+          <div class="cliente-status ${cliente.ativo ? 'ativo' : 'inativo'}">
+            ${cliente.ativo ? 'ATIVO' : 'INATIVO'}
+          </div>
+        </div>
+        <div class="cliente-info">
+          <div class="cliente-telefone">${cliente.telefone}</div>
+          <div class="cliente-cpf">${cliente.cpf}</div>
+        </div>
+        <div class="cliente-debito ${debito === 0 ? 'zero' : ''}">
+          ${debito === 0 ? 'SEM DÉBITOS' : `DEVE: R$ ${debito.toFixed(2).replace('.', ',')}`}
+        </div>
+        <div class="cliente-cadastro">Cadastrado em: ${cliente.dataCadastro}</div>
+      `;
+      
+      lista.appendChild(item);
+    });
+  }
+
+  // Filtrar clientes
+  function filtrarClientes() {
+    const termo = document.getElementById('campoBusca').value.toLowerCase().trim();
+    
+    if (termo === '') {
+      clientesFiltrados = [...clientes];
+    } else {
+      clientesFiltrados = clientes.filter(cliente => 
+        cliente.nome.toLowerCase().includes(termo) ||
+        cliente.telefone.replace(/\D/g, '').includes(termo.replace(/\D/g, '')) ||
+        cliente.cpf.replace(/\D/g, '').includes(termo.replace(/\D/g, ''))
+      );
+    }
+    
+    exibirClientes();
+  }
+
+  // Exibir último pagamento
+  function exibirUltimoPagamento(cliente) {
+    const container = document.getElementById('ultimoPagamentoContainer');
+    const titulo = document.getElementById('ultimoPagamentoTitulo');
+    const valor = document.getElementById('ultimoPagamentoValor');
+    const data = document.getElementById('ultimoPagamentoData');
+    
+    const pagamentos = cliente.pagamentos || [];
+    
+    if (pagamentos.length === 0) {
+      // Sem pagamentos
+      container.className = 'ultimo-pagamento-container sem-pagamento';
+      titulo.className = 'ultimo-pagamento-titulo sem-pagamento';
+      titulo.textContent = 'NENHUM PAGAMENTO REALIZADO';
+      valor.className = 'ultimo-pagamento-valor sem-pagamento';
+      valor.textContent = 'Sem histórico';
+      data.className = 'ultimo-pagamento-data sem-pagamento';
+      data.textContent = '-';
+    } else {
+      // Pegar o último pagamento (mais recente)
+      const ultimoPagamento = pagamentos[pagamentos.length - 1];
+      
+      container.className = 'ultimo-pagamento-container';
+      titulo.className = 'ultimo-pagamento-titulo';
+      titulo.textContent = 'ÚLTIMO PAGAMENTO';
+      valor.className = 'ultimo-pagamento-valor';
+      valor.textContent = `R$ ${ultimoPagamento.valor.toFixed(2).replace('.', ',')}`;
+      data.className = 'ultimo-pagamento-data';
+      data.textContent = `Pago em: ${ultimoPagamento.data}`;
+    }
+  }
+
+  // Abrir modal com detalhes do cliente
+  function abrirDetalhes(cliente) {
+    clienteSelecionado = cliente;
+    
+    document.getElementById('modalNome').textContent = cliente.nome;
+    document.getElementById('modalTelefone').textContent = cliente.telefone;
+    document.getElementById('modalCpf').textContent = cliente.cpf;
+    document.getElementById('modalDataCadastro').textContent = cliente.dataCadastro;
+    document.getElementById('modalStatus').textContent = cliente.ativo ? 'ATIVO' : 'INATIVO';
+    document.getElementById('modalStatus').style.color = cliente.ativo ? '#27ae60' : '#e74c3c';
+    
+    // Atualizar débito
+    const debito = cliente.debito || 0;
+    const modalDebito = document.getElementById('modalDebito');
+    const modalDebitoValor = document.getElementById('modalDebitoValor');
+    
+    modalDebitoValor.textContent = `R$ ${debito.toFixed(2).replace('.', ',')}`;
+    modalDebito.className = `modal-debito ${debito === 0 ? 'zero' : ''}`;
+    modalDebitoValor.className = `debito-valor ${debito === 0 ? 'zero' : ''}`;
+    
+    // Exibir último pagamento
+    exibirUltimoPagamento(cliente);
+    
+    // Carregar produtos
+    const modalProdutos = document.getElementById('modalProdutos');
+    const produtos = cliente.produtos || [];
+    
+    if (produtos.length === 0) {
+      modalProdutos.innerHTML = '<div class="produtos-vazio">Nenhum produto adicionado</div>';
+    } else {
+      modalProdutos.innerHTML = '';
+      produtos.forEach(produto => {
+        const produtoDiv = document.createElement('div');
+        produtoDiv.className = 'produto-item-modal';
+        produtoDiv.innerHTML = `
+          <div>
+            <div class="produto-nome-modal">${produto.nome}</div>
+            <div class="produto-data-modal">${produto.data}</div>
+          </div>
+          <div class="produto-preco-modal">R$ ${produto.preco.toFixed(2).replace('.', ',')}</div>
+        `;
+        modalProdutos.appendChild(produtoDiv);
+      });
+    }
+    
+    // Atualizar botão de status
+    const botaoStatus = document.getElementById('botaoStatus');
+    botaoStatus.innerHTML = cliente.ativo ? 
+      '<i class="fa-solid fa-toggle-off"></i> DESATIVAR' : 
+      '<i class="fa-solid fa-toggle-on"></i> ATIVAR';
+    
+    document.getElementById('modalDetalhes').style.display = 'block';
+  }
+
+  // Fechar modal principal
+  function fecharModal() {
+    document.getElementById('modalDetalhes').style.display = 'none';
+    clienteSelecionado = null;
+  }
+
+  // ===== FUNCIONALIDADES DE EDIÇÃO =====
+
+  // Formatação de telefone
+  function formatarTelefone(valor) {
+    valor = valor.replace(/\D/g, '');
+    if (valor.length <= 10) {
+      valor = valor.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    } else {
+      valor = valor.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+    }
+    return valor;
+  }
+
+  // Formatação de CPF
+  function formatarCPF(valor) {
+    valor = valor.replace(/\D/g, '');
+    valor = valor.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+    return valor;
+  }
+
+  // Abrir modal de edição
+  function abrirModalEdicao() {
+    if (!clienteSelecionado) return;
+    
+    document.getElementById('editNome').value = clienteSelecionado.nome;
+    document.getElementById('editTelefone').value = clienteSelecionado.telefone;
+    document.getElementById('editCpf').value = clienteSelecionado.cpf;
+    
+    document.getElementById('modalEdicao').style.display = 'block';
+  }
+
+  // Fechar modal de edição
+  function fecharModalEdicao() {
+    document.getElementById('modalEdicao').style.display = 'none';
+  }
+
+  // Salvar edição do cliente
+  function salvarEdicao() {
+    if (!clienteSelecionado) return;
+    
+    const nome = document.getElementById('editNome').value.trim();
+    const telefone = document.getElementById('editTelefone').value.trim();
+    const cpf = document.getElementById('editCpf').value.trim();
+    
+    if (!nome || !telefone || !cpf) {
+      alert('Todos os campos são obrigatórios!');
+      return;
+    }
+    
+    // Verificar se CPF já existe em outro cliente
+    const cpfLimpo = cpf.replace(/\D/g, '');
+    const cpfExiste = clientes.some(cliente => 
+      cliente.id !== clienteSelecionado.id && 
+      cliente.cpf.replace(/\D/g, '') === cpfLimpo
+    );
+    
+    if (cpfExiste) {
+      alert('Este CPF já está cadastrado para outro cliente!');
+      return;
+    }
+    
+    // Atualizar cliente
+    const index = clientes.findIndex(c => c.id === clienteSelecionado.id);
+    if (index > -1) {
+      clientes[index].nome = nome;
+      clientes[index].telefone = telefone;
+      clientes[index].cpf = cpf;
+      
+      localStorage.setItem('clientes', JSON.stringify(clientes));
+      
+      // Atualizar interface
+      calcularEstatisticas();
+      filtrarClientes();
+      
+      // Atualizar modal de detalhes
+      abrirDetalhes(clientes[index]);
+      
+      fecharModalEdicao();
+      alert('Cliente editado com sucesso!');
+    }
+  }
+
+  // ===== FUNCIONALIDADES DE STATUS =====
+
+  // Alterar status do cliente
+  function alterarStatus() {
+    if (!clienteSelecionado) return;
+    
+    const novoStatus = !clienteSelecionado.ativo;
+    const acao = novoStatus ? 'ativar' : 'desativar';
+    
+    if (confirm(`Tem certeza que deseja ${acao} o cliente "${clienteSelecionado.nome}"?`)) {
+      const index = clientes.findIndex(c => c.id === clienteSelecionado.id);
+      if (index > -1) {
+        clientes[index].ativo = novoStatus;
+        localStorage.setItem('clientes', JSON.stringify(clientes));
+        calcularEstatisticas();
+        filtrarClientes();
+        
+        // Atualizar modal de detalhes
+        abrirDetalhes(clientes[index]);
+        
+        alert(`Cliente ${novoStatus ? 'ativado' : 'desativado'} com sucesso!`);
+      }
+    }
+  }
+
+  // ===== FUNCIONALIDADES DE PRODUTO =====
+
+  // Abrir modal de adicionar produto
+  function abrirModalProduto() {
+    if (!clienteSelecionado) return;
+    
+    produtoSelecionadoModal = null;
+    document.getElementById('produtoNome').value = '';
+    document.getElementById('produtoPreco').value = '';
+    
+    carregarProdutosGridModal();
+    document.getElementById('modalAdicionarProduto').style.display = 'block';
+  }
+
+  // Fechar modal de produto
+  function fecharModalProduto() {
+    document.getElementById('modalAdicionarProduto').style.display = 'none';
+    produtoSelecionadoModal = null;
+  }
+
+  // Trocar aba no modal de produto
+  function trocarTabModal(tab) {
+    tabAtivaModal = tab;
+    
+    document.getElementById('tabServicosModal').classList.toggle('active', tab === 'servicos');
+    document.getElementById('tabProdutosModal').classList.toggle('active', tab === 'produtos');
+    
+    carregarProdutosGridModal();
+  }
+
+  // Carregar produtos no grid do modal
+  function carregarProdutosGridModal() {
+    const grid = document.getElementById('produtosGridModal');
+    const itens = tabAtivaModal === 'servicos' ? servicos : produtos;
+    
+    grid.innerHTML = '';
+    
+    if (itens.length === 0) {
+      grid.innerHTML = '<div style="text-align:center;color:#666;padding:20px;">Nenhum item cadastrado</div>';
+      return;
+    }
+    
+    itens.forEach(item => {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'produto-opcao';
+      itemDiv.innerHTML = `
+        <span>${item.nome}</span>
+        <span style="color:#27ae60;font-weight:bold;">R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+      `;
+      
+      itemDiv.addEventListener('click', () => {
+        // Remover seleção anterior
+        document.querySelectorAll('.produto-opcao').forEach(el => el.classList.remove('selecionado'));
+        
+        // Selecionar atual
+        itemDiv.classList.add('selecionado');
+        produtoSelecionadoModal = item;
+        
+        // Limpar campos personalizados
+        document.getElementById('produtoNome').value = '';
+        document.getElementById('produtoPreco').value = '';
+      });
+      
+      grid.appendChild(itemDiv);
+    });
+  }
+
+  // Formatação de preço
+  function formatarPreco(valor) {
+    valor = valor.replace(/\D/g, '');
+    valor = (valor / 100).toFixed(2);
+    valor = valor.replace('.', ',');
+    return valor;
+  }
+
+  // Adicionar produto ao cliente
+  function adicionarProdutoCliente() {
+    if (!clienteSelecionado) return;
+    
+    let produto;
+    
+    // Verificar se é produto selecionado ou personalizado
+    if (produtoSelecionadoModal) {
+      produto = {
+        id: Date.now(),
+        nome: produtoSelecionadoModal.nome,
+        preco: produtoSelecionadoModal.preco,
+        data: new Date().toLocaleDateString('pt-BR'),
+        tipo: tabAtivaModal === 'servicos' ? 'servico' : 'produto'
+      };
+    } else {
+      // Produto personalizado
+      const nome = document.getElementById('produtoNome').value.trim();
+      const precoStr = document.getElementById('produtoPreco').value.trim();
+      
+      if (!nome || !precoStr) {
+        alert('Por favor, preencha o nome e preço do produto/serviço ou selecione um da lista.');
+        return;
+      }
+      
+      const preco = parseFloat(precoStr.replace(',', '.'));
+      if (isNaN(preco) || preco <= 0) {
+        alert('Preço inválido!');
+        return;
+      }
+      
+      produto = {
+        id: Date.now(),
+        nome: nome,
+        preco: preco,
+        data: new Date().toLocaleDateString('pt-BR'),
+        tipo: 'personalizado'
+      };
+    }
+    
+    // Adicionar ao cliente
+    const index = clientes.findIndex(c => c.id === clienteSelecionado.id);
+    if (index > -1) {
+      if (!clientes[index].produtos) clientes[index].produtos = [];
+      if (!clientes[index].debito) clientes[index].debito = 0;
+      
+      clientes[index].produtos.push(produto);
+      clientes[index].debito += produto.preco;
+      
+      localStorage.setItem('clientes', JSON.stringify(clientes));
+      calcularEstatisticas();
+      filtrarClientes();
+      
+      // Atualizar modal de detalhes
+      abrirDetalhes(clientes[index]);
+      
+      fecharModalProduto();
+      alert(`${produto.nome} adicionado com sucesso!\nValor: R$ ${produto.preco.toFixed(2).replace('.', ',')}`);
+    }
+  }
+
+  // ===== FUNCIONALIDADES DE PAGAMENTO =====
+
+  // Abrir modal de pagamento
+  function abrirModalPagamento() {
+    if (!clienteSelecionado) return;
+    
+    const debito = clienteSelecionado.debito || 0;
+    
+    if (debito === 0) {
+      alert('Cliente não possui débitos!');
+      return;
+    }
+    
+    document.getElementById('debitoAtual').textContent = `R$ ${debito.toFixed(2).replace('.', ',')}`;
+    document.getElementById('valorPagamento').value = '';
+    
+    document.getElementById('modalPagamento').style.display = 'block';
+  }
+
+  // Fechar modal de pagamento
+  function fecharModalPagamento() {
+    document.getElementById('modalPagamento').style.display = 'none';
+  }
+
+  // Processar pagamento
+  function processarPagamento() {
+    if (!clienteSelecionado) return;
+    
+    const debito = clienteSelecionado.debito || 0;
+    const valorStr = document.getElementById('valorPagamento').value.trim();
+    
+    if (!valorStr) {
+      alert('Por favor, digite o valor do pagamento.');
+      return;
+    }
+    
+    const valor = parseFloat(valorStr.replace(',', '.'));
+    if (isNaN(valor) || valor <= 0) {
+      alert('Valor inválido!');
+      return;
+    }
+    
+    if (valor > debito) {
+      alert('Valor do pagamento não pode ser maior que o débito!');
+      return;
+    }
+    
+    // Processar pagamento
+    const index = clientes.findIndex(c => c.id === clienteSelecionado.id);
+    if (index > -1) {
+      const novoDebito = Math.max(0, debito - valor);
+      
+      // Atualizar débito
+      clientes[index].debito = novoDebito;
+      
+      // Adicionar ao histórico de pagamentos
+      if (!clientes[index].pagamentos) clientes[index].pagamentos = [];
+      
+      const novoPagamento = {
+        id: Date.now(),
+        valor: valor,
+        data: new Date().toLocaleDateString('pt-BR'),
+        hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        debitoAnterior: debito,
+        debitoRestante: novoDebito
+      };
+      
+      clientes[index].pagamentos.push(novoPagamento);
+      
+      localStorage.setItem('clientes', JSON.stringify(clientes));
+      calcularEstatisticas();
+      filtrarClientes();
+      
+      // Atualizar modal de detalhes
+      abrirDetalhes(clientes[index]);
+      
+      fecharModalPagamento();
+      
+      alert(`Pagamento registrado com sucesso!\n\nValor pago: R$ ${valor.toFixed(2).replace('.', ',')}\nDébito restante: R$ ${novoDebito.toFixed(2).replace('.', ',')}`);
+    }
+  }
+
+  // Fechar modal ao clicar fora
+  window.onclick = function(event) {
+    const modals = ['modalDetalhes', 'modalEdicao', 'modalAdicionarProduto', 'modalPagamento'];
+    modals.forEach(modalId => {
+      const modal = document.getElementById(modalId);
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+  }
+
+  // Inicializar página
+  document.addEventListener('DOMContentLoaded', function() {
+    carregarClientes();
+    carregarProdutosServicos();
+    calcularEstatisticas();
+    exibirClientes();
+    
+    // Configurar busca em tempo real
+    document.getElementById('campoBusca').addEventListener('input', filtrarClientes);
+    
+    // Configurar botões do modal principal
+    document.getElementById('botaoEditar').addEventListener('click', abrirModalEdicao);
+    document.getElementById('botaoStatus').addEventListener('click', alterarStatus);
+    document.getElementById('botaoAdicionarProduto').addEventListener('click', abrirModalProduto);
+    document.getElementById('botaoPagamento').addEventListener('click', abrirModalPagamento);
+    
+    // Formatação automática nos campos de edição
+    document.getElementById('editTelefone').addEventListener('input', function(e) {
+      e.target.value = formatarTelefone(e.target.value);
+    });
+    
+    document.getElementById('editCpf').addEventListener('input', function(e) {
+      e.target.value = formatarCPF(e.target.value);
+    });
+    
+    // Formatação automática no campo de preço personalizado
+    document.getElementById('produtoPreco').addEventListener('input', function(e) {
+      e.target.value = formatarPreco(e.target.value);
+    });
+    
+    // Formatação automática no campo de pagamento
+    document.getElementById('valorPagamento').addEventListener('input', function(e) {
+      e.target.value = formatarPreco(e.target.value);
+    });
+  });
+</script>
+
+</body>
+</html>
